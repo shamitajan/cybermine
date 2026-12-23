@@ -209,6 +209,71 @@ function mastbox(f: number): Canvas { const c = new Canvas(42, 60); c.rect(19, 4
 function cablecoil(): Canvas { const c = new Canvas(36, 26); for (let i = 0; i < 3; i++) { c.ellipse(17, 18 - i * 4, 14 - i, 5, P.amber[1]); c.ellipse(17, 17 - i * 4, 14 - i, 5, P.amber[2]); c.ellipse(17, 16 - i * 4, 12 - i, 3, P.amber[3]); } c.ellipse(17, 8, 6, 2, P.night[1]); c.rect(28, 17, 6, 2, P.amber[2]); c.rect(32, 16, 3, 4, P.stone[3]); return c.outline(); }
 function crates(): Canvas { const c = new Canvas(42, 36); const box = (x: number, y: number, w: number, h: number, r: Ramp) => { c.rect(x, y, w, h, INK); c.rect(x + 1, y + 1, w - 2, h - 2, r[2]); c.rect(x + 1, y + 1, w - 2, 2, r[4]); c.rect(x + 3, y + 6, w - 6, 2, r[1]); c.rect(x + w / 2 - 3, y + h - 7, 6, 4, P.white); }; box(3, 15, 20, 18, P.wood); box(22, 17, 17, 16, P.slate); box(10, 2, 18, 14, P.brick); return c.outline(); }
 
+export function evidenceRoom(l: RoomLayout): Canvas {
+  const H = 70, c = shell(l, H, P.brick), f = l.floor, top = f.y - H;
+  // Warm parquet, laid in pairs that turn as they go
+  for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) {
+    const i = Math.floor(x / 16), j = Math.floor(y / 16), turn = (i + j) % 2, u = turn ? y % 16 : x % 16, v = turn ? x % 16 : y % 16, h = hash(i * 3 + Math.floor(v / 8), j, 31 + turn);
+    c.px(f.x + x, f.y + y, v % 8 === 7 ? P.wood[1] : u === 15 ? P.wood[1] : v % 8 === 0 ? P.wood[3] : hash(Math.floor(u / 5), v + j * 16, i) > 0.86 ? P.wood[3] : h > 0.55 ? '#ac7043' : P.wood[2]);
+  }
+  // A long green runner with a gold edge
+  for (let y = 18; y < f.h; y++) for (let x = -20; x < 20; x++) c.px(184 + x, f.y + y, Math.abs(x + 0.5) > 18 ? P.green[0] : Math.abs(x + 0.5) > 16 || y < 21 ? P.amber[2] : (Math.abs(x) + y) % 12 === 0 ? P.green[3] : (x + y) % 2 ? P.green[1] : P.green[2]);
+  // Green wall, timber posts and a shelf rail
+  for (let y = 0; y < H; y++) for (let x = 0; x < f.w; x++) c.px(f.x + x, top + y, y > 48 ? (x % 14 === 0 ? P.wood[0] : x % 14 === 1 ? P.wood[3] : P.wood[1]) : (x % 12 === 6 && y % 10 === 4) || (x % 12 === 0 && y % 10 === 9) ? P.green[2] : P.green[1]);
+  c.rect(f.x, top + 47, f.w, 3, P.wood[3]); c.rect(f.x, top + 47, f.w, 1, P.wood[4]); c.rect(f.x, top, f.w, 5, P.wood[2]); c.rect(f.x, top + 4, f.w, 1, P.wood[0]); c.rect(f.x, f.y, f.w, 4, INK, 80);
+  for (const x of [58, 118, 214, 296]) { c.rect(f.x + x, top, 6, H, P.wood[2]); c.rect(f.x + x, top, 1, H, P.wood[4]); c.rect(f.x + x + 5, top, 1, H, P.wood[0]); }
+  // Clocks that cannot agree
+  const dial = (x: number, y: number, r: number, k: Ramp, hour: number, minute: number) => { c.ellipse(x, y, r + 2, r + 2, INK); c.ellipse(x, y, r + 1, r + 1, k[2]); c.ellipse(x - 1, y - 1, r, r, k[4]); c.ellipse(x, y, r - 1, r - 1, P.white); const arm = (turn: number, n: number, ink: string) => c.line(x, y, x + Math.sin(turn * Math.PI * 2) * n, y - Math.cos(turn * Math.PI * 2) * n, ink); arm(hour / 12, r * 0.45, INK); arm(minute / 60, r * 0.75, P.red[1]); };
+  ([[30, 18, 8, P.amber, 1, 47], [50, 32, 5, P.blue, 9, 10], [94, 16, 6, P.red, 3, 47], [92, 36, 8, P.crystal, 6, 25], [112, 27, 5, P.purple, 11, 0], [128, 40, 4, P.amber, 4, 40], [340, 17, 7, P.purple, 8, 20], [326, 33, 5, P.amber, 12, 35]] as const).forEach(([x, y, r, k, h, m]) => dial(x, top + y, r, k, h, m));
+  // The tower clock's own face, lit from behind and stopped at 02:47
+  const cx = 184, cy = top + 31; c.ellipse(cx, cy, 31, 31, INK); c.ellipse(cx, cy, 30, 30, P.amber[1]); c.ellipse(cx - 1, cy - 1, 29, 29, P.amber[3]); c.ellipse(cx, cy, 26, 26, P.wood[0]); c.ellipse(cx, cy, 25, 25, P.amber[4]); c.ellipse(cx - 2, cy - 3, 19, 18, P.white);
+  for (let i = 0; i < 60; i++) { const t = (i / 60) * Math.PI * 2, big = i % 5 === 0; for (let n = big ? 19 : 23; n < 24; n++) c.px(cx + Math.sin(t) * n, cy - Math.cos(t) * n, INK); if (i % 15 === 0) c.rect(Math.round(cx + Math.sin(t) * 20) - 1, Math.round(cy - Math.cos(t) * 20) - 1, 3, 3, P.brick[1]); }
+  for (const [turn, n, w] of [[(2 + 47 / 60) / 12, 12, 3], [47 / 60, 19, 2]] as const) for (let i = -3; i <= n; i++) c.rect(Math.round(cx + Math.sin(turn * Math.PI * 2) * i) - 1, Math.round(cy - Math.cos(turn * Math.PI * 2) * i) - 1, w, w, n > 15 ? P.red[1] : INK);
+  c.ellipse(cx, cy, 2, 2, P.amber[2]);
+  const cog = (x: number, y: number, r: number, k: Ramp) => { for (let i = 0; i < 8; i++) c.rect(Math.round(x + Math.cos(i * Math.PI / 4) * r) - 1, Math.round(y + Math.sin(i * Math.PI / 4) * r) - 1, 3, 3, k[1]); c.ellipse(x, y, r - 1, r - 1, k[1]); c.ellipse(x - 1, y - 1, r - 2, r - 2, k[3]); c.ellipse(x, y, 2, 2, INK); };
+  cog(148, top + 55, 7, P.amber); cog(161, top + 61, 5, P.stone); cog(220, top + 56, 7, P.stone); cog(208, top + 62, 5, P.amber);
+  // A gap in the roof lets the grove in
+  for (const [x, y, r] of [[8, 4, 9], [20, 2, 7], [324, 3, 8], [332, 1, 6]] as const) c.ball(f.x + x, top + y, r, r * 0.7, P.amber, x);
+  for (let i = 0; i < 64; i++) { const x = f.x + 4 + hash(i, 1, 40) * (f.w - 12), y = f.y + 12 + hash(i, 2, 41) * (f.h - 20), k = [P.amber, P.red, P.brick][i % 3]!; if (Math.abs(x - 184) < 22) continue; c.rect(x, y + 1, 3, 1, P.wood[0], 120); c.rect(x, y, 3, 1, k[2]); c.px(x + 1, y - 1, k[3]); }
+  // Chalk marks round things nobody may move, and the cart's line to the door
+  for (let i = 0; i < 40; i++) { const t = (i / 40) * Math.PI * 2; if (i % 4 < 3) c.px(150 + Math.cos(t) * 9, f.y + 104 + Math.sin(t) * 5, P.white); } c.rect(148, f.y + 103, 4, 2, P.amber[3]); c.rect(149, f.y + 102, 2, 1, P.amber[4]); c.rect(158, f.y + 98, 7, 6, P.amber[2]); c.rect(159, f.y + 99, 5, 4, P.amber[4]); c.rect(161, f.y + 100, 1, 2, INK);
+  for (let x = 62; x < 164; x += 6) c.rect(x, f.y + 121, 4, 1, P.red[2]);
+  exit(c, l, P.green); shadowUnder(c, l); return c;
+}
+function boxshelf(): Canvas { const c = new Canvas(60, 66); c.rect(3, 3, 54, 61, P.wood[1]); c.rect(3, 3, 54, 2, P.wood[4]); const k = [P.cream, P.brick, P.green, P.cream, P.blue, P.sand]; for (let j = 0; j < 4; j++) { c.rect(6, 7 + j * 14, 48, 12, P.night[0]); let x = 7; for (let i = 0; i < 3; i++) { const w = 13 + Math.floor(hash(i, j, 5) * 4), h = 9 + (hash(i, j, 6) > 0.5 ? 1 : 0), r = k[Math.floor(hash(i, j, 7) * 6)]!, y = 19 + j * 14 - h; if (x + w > 54) break; c.rect(x, y, w - 1, h, r[2]); c.rect(x, y, w - 1, 2, r[3]); c.rect(x + 3, y + 4, 7, 4, P.white); c.rect(x + 4, y + 5, 4, 1, P.stone[0]); if ((i + j) % 3 === 0) { c.px(x + w - 3, y + 3, P.breach[2]); c.rect(x + w - 4, y + 4, 2, 3, P.breach[2]); } x += w; } } return c.outline(); }
+function notestand(): Canvas { const c = new Canvas(34, 46); c.rect(15, 22, 4, 18, P.wood[2]); c.rect(9, 39, 16, 4, P.wood[1]); c.rect(9, 39, 16, 1, P.wood[3]); c.poly([[3, 17], [30, 17], [27, 25], [6, 25]], P.wood[3]); c.rect(4, 6, 13, 14, P.white); c.rect(17, 6, 13, 14, P.cream[3]); c.rect(16, 6, 1, 14, P.stone[2]); c.ellipse(10, 11, 3, 3, P.stone[1]); c.ellipse(10, 11, 2, 2, P.white); c.line(10, 11, 10, 9, INK); for (let i = 0; i < 4; i++) { c.rect(19, 9 + i * 3, 9 - (i % 2) * 3, 1, P.stone[1]); } c.rect(6, 16, 9, 1, P.stone[1]); c.line(27, 3, 23, 13, P.amber[2]); c.px(23, 14, INK); return c.outline(); }
+function storyboard(told: boolean): Canvas {
+  const c = new Canvas(84, 54); c.rect(2, 2, 80, 50, P.wood[2]); c.rect(2, 2, 80, 2, P.wood[4]); c.rect(5, 6, 74, 43, P.sand[1]); for (let i = 0; i < 90; i++) c.px(5 + hash(i, 1, 51) * 73, 6 + hash(i, 2, 51) * 42, P.sand[0]);
+  const spots: [number, number][] = [[9, 9], [27, 11], [45, 8], [63, 11], [63, 31], [45, 29], [27, 32], [9, 30]];
+  spots.forEach(([x, y], i) => { const n = spots[i + 1]; if (n && (told || i < 2)) for (const d of [0, 1]) c.line(x + 6, y + 1 + d, n[0] + 6, n[1] + 1 + d, told ? P.crystal[1] : P.breach[2]); });
+  spots.forEach(([x, y], i) => { c.rect(x + 1, y + 1, 13, 14, P.wood[0], 110); c.rect(x, y, 13, 14, i % 3 === 1 ? P.cream[3] : P.white); const k = [P.amber, P.red, P.stone, P.amber, P.pink, P.crystal, P.purple, P.brick][i]!; c.rect(x + 2, y + 3, 9, 6, k[1]); c.rect(x + 4, y + 4, 4, 3, k[3]); c.rect(x + 2, y + 11, 8 - (i % 3) * 2, 1, P.stone[1]); c.rect(x + 5, y, 3, 2, told ? P.crystal[2] : P.breach[2]); });
+  return c.outline();
+}
+function pagecase(): Canvas { const c = new Canvas(34, 50); c.rect(4, 30, 26, 17, P.wood[2]); c.rect(4, 30, 26, 2, P.wood[4]); c.rect(8, 35, 18, 8, P.wood[1]); c.rect(12, 37, 10, 4, P.amber[2]); c.rect(5, 4, 24, 26, P.blue[0]); c.rect(9, 8, 16, 20, P.white); c.rect(9, 8, 16, 2, P.breach[3]); for (let i = 0; i < 5; i++) c.rect(11, 13 + i * 3, 12 - (i % 3) * 3, 1, i === 2 || i === 3 ? P.breach[2] : P.stone[1]); c.line(6, 24, 14, 5, P.blue[4], 150); c.line(8, 25, 17, 5, P.blue[4], 110); c.rect(5, 4, 24, 1, P.stone[4]); c.rect(5, 4, 1, 26, P.stone[3]); c.rect(28, 4, 1, 26, P.stone[1]); return c.outline(); }
+function clockbench(f: number): Canvas {
+  const c = new Canvas(82, 54); c.rect(4, 28, 74, 10, P.wood[3]); c.rect(4, 28, 74, 2, P.wood[4]); c.rect(6, 38, 70, 4, P.wood[1]); c.rect(8, 42, 7, 10, P.wood[2]); c.rect(67, 42, 7, 10, P.wood[2]); c.rect(22, 40, 38, 7, P.wood[2]); c.rect(38, 43, 6, 2, P.amber[3]);
+  // Three paper tapes running between brass rollers
+  for (let i = 0; i < 3; i++) { const y = 7 + i * 7; c.rect(10, y, 48, 4, P.white); for (let k = 0; k < 6; k++) c.rect(13 + k * 8 + ((i * 3 + f * (i + 1)) % 5), y + 1, 2, 2, [P.crystal, P.breach, P.amber][i]![2]); }
+  for (const x of [7, 56]) { c.rect(x, 4, 5, 24, P.amber[2]); c.rect(x, 4, 1, 24, P.amber[4]); c.rect(x - 1, 3, 7, 2, P.amber[3]); c.rect(x - 1, 26, 7, 2, P.amber[1]); } c.rect(33, 5, 2, 23, P.red[2]);
+  c.ellipse(69, 20, 7, 7, P.amber[2]); c.ellipse(69, 20, 5, 5, P.white); c.line(69, 20, 69, 16, INK); c.line(69, 20, f ? 72 : 71, f ? 20 : 22, P.red[1]); c.rect(66, 11, 7, 2, P.amber[3]); c.rect(14, 31, 14, 5, P.cream[3]); c.rect(48, 32, 9, 1, P.stone[4]); c.rect(56, 31, 5, 3, P.red[2]); return c.outline();
+}
+function memcase(f: number): Canvas {
+  const c = new Canvas(66, 62); c.rect(4, 4, 58, 42, P.wood[2]); c.rect(4, 4, 58, 2, P.wood[4]); c.rect(8, 9, 50, 33, P.night[0]); c.rect(4, 46, 58, 14, P.wood[2]); c.rect(4, 46, 58, 2, P.wood[4]); c.rect(9, 50, 20, 7, P.wood[1]); c.rect(37, 50, 20, 7, P.wood[1]); c.rect(17, 53, 4, 2, P.amber[3]); c.rect(45, 53, 4, 2, P.amber[3]);
+  // A little family tree of glowing jars
+  const jars: [number, number, Ramp, number][] = [[32, 11, P.amber, -1], [20, 21, P.crystal, 0], [44, 21, P.crystal, 0], [14, 32, P.breach, 1], [26, 32, P.breach, 1], [38, 32, P.crystal, 2], [50, 32, P.crystal, 2]];
+  for (const [x, y, , up] of jars) if (up >= 0) c.line(x + 2, y, jars[up]![0] + 2, jars[up]![1] + 6, P.amber[1]);
+  jars.forEach(([x, y, r], i) => { c.rect(x, y + 1, 6, 7, r[1]); c.rect(x + 1, y + 2, 4, 5, r[(i + f) % 3 ? 2 : 3]); c.px(x + 1, y + 2, r[4]); c.rect(x + 1, y, 4, 1, P.stone[3]); });
+  c.line(9, 40, 22, 10, P.blue[3], 90); return c.outline();
+}
+function urntrolley(f: number): Canvas {
+  const c = new Canvas(42, 56); c.blit(teaurn('cut'), -1, 0); for (let y = 34; y < 56; y++) for (let x = 0; x < 42; x++) c.clear(x, y);
+  c.rect(17, 17, 7, 3, P.night[2]); for (let i = 0; i < 3; i++) if (i <= f + 1) c.rect(17 + i * 3, 18, 2, 2, P.crystal[3]);
+  c.rect(3, 34, 36, 3, P.stone[3]); c.rect(3, 34, 36, 1, P.stone[4]); c.rect(5, 37, 2, 13, P.stone[1]); c.rect(35, 37, 2, 13, P.stone[1]); c.rect(5, 46, 32, 2, P.stone[2]); for (const x of [6, 36]) { c.ellipse(x, 52, 2, 2, INK); c.px(x, 52, P.stone[3]); } c.rect(26, 27, 11, 7, P.amber[3]); c.rect(27, 28, 9, 1, P.amber[4]); c.rect(28, 30, 7, 1, INK); return c.outline();
+}
+function bookcart(): Canvas { const c = new Canvas(46, 40); c.rect(5, 13, 36, 4, P.amber[2]); c.rect(5, 13, 36, 1, P.amber[4]); c.rect(5, 26, 36, 4, P.amber[2]); c.rect(5, 26, 36, 1, P.amber[4]); for (const x of [5, 39]) c.rect(x, 8, 2, 24, P.amber[1]); [P.red, P.blue, P.green, P.purple, P.cream].forEach((r, i) => { const h = 6 + (i % 3); c.rect(9 + i * 5, 13 - h, 4, h, r[2]); c.rect(9 + i * 5, 13 - h, 1, h, r[3]); }); c.rect(10, 22, 14, 4, P.brick[2]); c.rect(12, 19, 14, 3, P.jade[2]); c.rect(28, 21, 9, 5, P.white); c.rect(28, 22, 7, 1, P.stone[1]); for (const x of [10, 36]) { c.ellipse(x, 34, 4, 4, INK); c.ellipse(x, 34, 3, 3, P.stone[2]); c.px(x, 34, P.amber[3]); } c.rect(35, 36, 3, 1, P.breach[2]); return c.outline(); }
+function paperstack(): Canvas { const c = new Canvas(44, 34); const pile = (x: number, base: number, n: number, w: number) => { for (let i = 0; i < n; i++) { const y = base - i * 3, dx = Math.round(hash(i, x) * 3); c.rect(x + dx, y, w, 3, i % 4 === 2 ? P.brick[3] : P.white); c.rect(x + dx, y + 2, w, 1, P.cream[1]); } }; pile(4, 26, 7, 16); pile(22, 28, 4, 17); c.rect(25, 13, 11, 6, P.amber[2]); c.rect(25, 13, 11, 1, P.amber[4]); c.rect(28, 9, 5, 4, P.wood[2]); return c.outline(); }
+function amberleaf(): Canvas { const c = new Canvas(6, 5); c.rect(1, 1, 4, 2, P.amber[2]); c.px(2, 0, P.amber[3]); c.px(3, 3, P.amber[1]); c.px(1, 1, P.amber[4]); return c; }
+
 function mailstation(f: number): Canvas {
   const c = new Canvas(74, 60);
   c.rect(4, 36, 66, 10, P.wood[3]); c.rect(4, 36, 66, 2, P.wood[4]); c.rect(6, 46, 62, 12, P.wood[2]); c.rect(9, 48, 18, 8, P.wood[1]); c.rect(47, 48, 18, 8, P.wood[1]); c.rect(16, 51, 4, 2, P.amber[3]); c.rect(54, 51, 4, 2, P.amber[3]);
@@ -248,8 +313,8 @@ export function wordLock(): Canvas { const c = new Canvas(52, 30); c.rect(14, 2,
 export function canister(): Canvas { const c = new Canvas(28, 48); c.rect(5, 8, 18, 32, P.blue[3]); c.rect(7, 8, 3, 32, P.blue[4]); c.rect(19, 8, 4, 32, P.blue[2]); c.rect(3, 3, 22, 8, P.amber[2]); c.rect(3, 3, 22, 2, P.amber[4]); c.rect(3, 38, 22, 7, P.amber[2]); c.rect(3, 38, 22, 1, P.amber[4]); envelope(c, 7, 19, 14, 10); return c.outline(); }
 
 export function furniture(): Record<string, Canvas> {
-  const o: Record<string, Canvas> = { cabinet: cabinet(), noticeboard: noticeboard(), doorlog: doorlog(), 'letters-0': letters(1), 'letters-1': letters(7), letter: letter(), workbench: workbench(), bookcase: bookcase(), bust: bust(), starchart: starchart(), tallclock: tallclock(), telescope: telescope(), keychest: keychest(false), 'keychest-open': keychest(true), threadreel: threadreel(), patternbook: patternbook(), passrack: passrack(), costumes: costumes(), silklamp: silklamp(), petal: petal(), namefile: namefile(), masterclock: masterclock(), portcard: portcard(), leaseboard: leaseboard(), teaurn: teaurn('calm'), 'teaurn-caught': teaurn('caught'), 'teaurn-cut': teaurn('cut'), ticketprinter: ticketprinter(), cablecoil: cablecoil(), crates: crates() };
-  for (const f of [0, 1]) { o[`mailstation-${f}`] = mailstation(f); o[`candles-${f}`] = candles(f); o[`bookdesk-${f}`] = bookdesk(f); o[`mendloom-${f}`] = mendloom(f); o[`cushions-${f}`] = cushions(f); o[`scopedesk-${f}`] = scopedesk(f); o[`dishrack-${f}`] = dishrack(f); o[`callbox-${f}`] = callbox(f); o[`mastbox-${f}`] = mastbox(f); }
+  const o: Record<string, Canvas> = { cabinet: cabinet(), noticeboard: noticeboard(), doorlog: doorlog(), 'letters-0': letters(1), 'letters-1': letters(7), letter: letter(), workbench: workbench(), bookcase: bookcase(), bust: bust(), starchart: starchart(), tallclock: tallclock(), telescope: telescope(), keychest: keychest(false), 'keychest-open': keychest(true), threadreel: threadreel(), patternbook: patternbook(), passrack: passrack(), costumes: costumes(), silklamp: silklamp(), petal: petal(), namefile: namefile(), masterclock: masterclock(), portcard: portcard(), leaseboard: leaseboard(), teaurn: teaurn('calm'), 'teaurn-caught': teaurn('caught'), 'teaurn-cut': teaurn('cut'), ticketprinter: ticketprinter(), cablecoil: cablecoil(), crates: crates(), boxshelf: boxshelf(), notestand: notestand(), storyboard: storyboard(false), 'storyboard-told': storyboard(true), pagecase: pagecase(), bookcart: bookcart(), paperstack: paperstack(), amberleaf: amberleaf() };
+  for (const f of [0, 1]) { o[`mailstation-${f}`] = mailstation(f); o[`candles-${f}`] = candles(f); o[`bookdesk-${f}`] = bookdesk(f); o[`mendloom-${f}`] = mendloom(f); o[`cushions-${f}`] = cushions(f); o[`scopedesk-${f}`] = scopedesk(f); o[`dishrack-${f}`] = dishrack(f); o[`callbox-${f}`] = callbox(f); o[`mastbox-${f}`] = mastbox(f); o[`clockbench-${f}`] = clockbench(f); o[`memcase-${f}`] = memcase(f); o[`urntrolley-${f}`] = urntrolley(f); }
   for (const f of [0, 1, 2, 3]) { o[`conveyor-${f}`] = conveyor(f); o[`bigwheel-${f}`] = bigwheel(f); o[`greatweb-${f}`] = greatweb(f); }
   return o;
 }

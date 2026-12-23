@@ -56,6 +56,10 @@ export const NPC_SCRIPTS: Record<NpcId, Script> = {
       ],
     },
     {
+      when: (f) => f.has('solved:evidence'),
+      lines: say('chief', 'So the bell was only there to wake us, and the letter did the rest. All that noise, to get one page in front of LODE.', 'One door left, investigator. The Vault, behind Headquarters. BOLT is waiting. Whatever LODE says to you in there, remember who you work for.'),
+    },
+    {
       when: (f) => f.has('solved:network'),
       lines: say('chief', 'The tea urn. I had two cups from that urn at midnight. I don\u2019t want to talk about it.', 'But we have its memory, and that changes things. Take it to Wren in the amber grove. If anyone can put that night back in order, it\u2019s Wren.'),
     },
@@ -161,6 +165,7 @@ export const NPC_SCRIPTS: Record<NpcId, Script> = {
         { label: 'What did you see that night?', lines: say('wren', 'A lamp in the Inbox, long after Pip went home. I wrote down the time. I always write down the time.') },
       ],
     },
+    { when: (f) => f.has('solved:evidence'), lines: say('wren', 'The tower clock\u2019s running again. I set it by the sun, which has never once been hacked.', 'I moved the leaf. It felt strange. If you\u2019d like to go through that night again, it\u2019s all still on the board.') },
     { lines: say('wren', 'First, then next, then after. Get those right and the culprit usually names themselves.') },
   ],
   bolt: [
@@ -209,7 +214,7 @@ export const OBJECT_SCRIPTS: Record<ObjectId, Script> = {
   'sign-north': [{ lines: say('note', 'NORTH: Vault Crag. Authorised staff only. Someone has scratched out \u201cAuthorised\u201d.') }],
   'terminal-plaza': [{ lines: [...say('note', 'CYBERMINE TERMINAL 1. Last login: 02:47. The screen clears itself and types:'), ...say('cavein', 'you sent for a junior. how kind. i was getting bored.')] }],
   'terminal-relay': [{ when: (f) => f.has('solved:network'), lines: say('note', 'CYBERMINE TERMINAL 2. Outbound link: DOWN. Next signal: none scheduled.') }, { lines: [...say('note', 'CYBERMINE TERMINAL 2. Outbound link: ACTIVE. Next signal in 00:41.'), ...say('cavein', 'count with me.')] }],
-  'terminal-amber': [{ lines: [...say('note', 'CYBERMINE TERMINAL 3. System time: 01:47. No, 03:47. No, 02:47.'), ...say('cavein', 'when is a thing true? when it is written down. who writes it down? me.')] }],
+  'terminal-amber': [{ when: (f) => f.has('solved:evidence'), lines: [...say('note', 'CYBERMINE TERMINAL 3. System time: correct. All clocks agree.'), ...say('cavein', 'fine. you know when. ask LODE about why.')] }, { lines: [...say('note', 'CYBERMINE TERMINAL 3. System time: 01:47. No, 03:47. No, 02:47.'), ...say('cavein', 'when is a thing true? when it is written down. who writes it down? me.')] }],
   mailbox: [{ lines: say('note', 'Stuffed full. The top letter says YOU HAVE WON A BOAT. You leave it where it is.') }],
   runestone: [{ when: (f) => f.has('solved:cipher'), lines: say('note', 'Q1lCRVJNSU5F. Sixty-four signs, six lamps each. You can read it now: CYBERMINE. The stone has been saying its own name all along.') }, { lines: say('note', 'Q1lCRVJNSU5F. The same twelve marks, over and over. They look random, but they aren\u2019t quite.') }],
   loom: [{ lines: say('note', 'Silka\u2019s loom. The pattern is perfect except for one thread, which leads off towards the pavilion.') }],

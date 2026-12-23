@@ -26,7 +26,7 @@ export const ROOMS: RoomInfo[] = [
     brief: 'The pavilion\u2019s site looks exactly as it should. Three of its threads are cut.' },
   { built: true, id: 'network', landmark: 'the big dish', number: '04', name: 'The Network', topic: 'Network security', keeper: 'patch', area: 'relay', skills: ['DNS', 'TCP', 'Traffic logs'],
     brief: 'One machine on this island has been calling out every sixty seconds, all night.' },
-  { built: false, id: 'evidence', landmark: 'the clock house', number: '05', name: 'The Evidence Room', topic: 'Digital forensics', keeper: 'wren', area: 'amber', skills: ['Timelines', 'System logs', 'Processes'],
+  { built: true, id: 'evidence', landmark: 'the clock house', number: '05', name: 'The Evidence Room', topic: 'Digital forensics', keeper: 'wren', area: 'amber', skills: ['Timelines', 'System logs', 'Processes'],
     brief: 'Every clock in the archive disagrees. Put the night back in order.' },
   { built: false, id: 'vault', landmark: 'the great round door', number: '06', name: 'The AI Vault', topic: 'AI security and prompt injection', keeper: 'bolt', area: 'crag', skills: ['Prompt injection', 'Trust', 'Data leakage'],
     brief: 'LODE used to guard CYBERMINE\u2019s secrets. Now it takes orders from someone else.' },

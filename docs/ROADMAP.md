@@ -8,6 +8,6 @@ The owner reviews and approves each phase before it begins.
 - [x] **Stage 4, Case 02: The Hidden Message:** a room of clues, a letter wheel for Caesar ciphers, a lamp machine for Base64, a message wrapped in both, and an access key to recover.
 - [x] **Stage 5, Case 03: The Web Trap:** a reel of requests to read, a practice site to repeat SQL injection, XSS and a weak login on, a loom that tests every mend on honest guests and intruders, and stolen passes to end.
 - [x] **Stage 6, Case 04: The Network:** a traffic scope to find a heartbeat on, a name log for DNS, a call box that teaches the TCP handshake, address leases that moved in the night, and one machine to catch and contain.
-- [ ] **Stage 7, Case 05: The Evidence Room**
+- [x] **Stage 7, Case 05: The Evidence Room:** a bench where three false clocks are set against one shared moment, a cabinet of the urn's running programs to match to what they did, and a board where the night is told in order and the way in is named.
 - [ ] **Stage 8, Case 06: The AI Vault**, the final boss
 - [ ] **Launch:** music, fuller sound, browser compatibility, GitHub Pages

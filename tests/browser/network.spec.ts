@@ -92,15 +92,15 @@ test('Case 04 plays from the door to the key', async ({ page }) => {
   await expect(end).toContainText('185/200');
   await end.getByRole('button', { name: 'Take the key' }).click();
   await expect(page.locator('.toasts')).toContainText('Case 05 unlocked');
-  await expect(page.locator('.toasts')).toContainText('still being built');
+  await expect(page.locator('.toasts')).toContainText('Amber Archive Grove');
   expect((await read(page)).flags).toContain('solved:network');
 
-  // Out again, and the next door is honest about not being ready.
+  // Out again, and the next case is waiting.
   await go(page, AT.rightUp, AT.right, [184, 182], [184, 212]);
   await use(page, 'Relay Point');
   await expect.poll(async () => (await read(page)).place, { timeout: 20_000 }).toBe('island');
   await expect(page.locator('.mission')).toContainText('Case 05');
-  await expect(page.locator('.mission')).toContainText('still being built');
+  await expect(page.locator('.mission')).toContainText('the clock house');
 });
 
 test('Case 04: work survives a reload, and a solved case can be worked again', async ({ page }) => {
