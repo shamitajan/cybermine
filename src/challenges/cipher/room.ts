@@ -6,7 +6,7 @@ export const layout: RoomLayout = {
   door: { x: 160, y: 214 },
   helper: { id: 'quill', x: 220, y: 144, facing: 'left' },
   objects: [
-    { id: 'wheel', sprite: 'bigwheel-0', x: 160, y: 100, solidW: 58, solidH: 12, verb: 'Study', label: 'the cipher wheel', top: 70, reach: 32 },
+    { id: 'wheel', sprite: 'bigwheel-0', x: 160, y: 100, solidW: 58, solidH: 12, verb: 'Study', label: 'the cipher wheel', top: 70, reach: 40 },
     { id: 'bench', sprite: 'workbench', x: 160, y: 156, solidW: 60, solidH: 16, verb: 'Work at', label: 'the bench', top: 34, reach: 34 },
     { id: 'bookcase', sprite: 'bookcase', x: 52, y: 96, solidW: 42, solidH: 12, verb: 'Search', label: 'the bookcase', top: 58, reach: 28 },
     { id: 'bust', sprite: 'bust', x: 100, y: 98, solidW: 18, solidH: 8, verb: 'Examine', label: 'the bust', top: 44, reach: 24 },

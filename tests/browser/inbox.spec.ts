@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { ACTIONS, MAILS } from '../../src/challenges/inbox/mail.ts';
 import { AREA_NAMES } from '../../src/content/world.ts';
-import { finishTalking, goInside, mode, read, resumeAt, test, use } from './helpers.ts';
+import { finishTalking, goInside, mode, read, resumeAt, test, use, walkToDoor } from './helpers.ts';
 
 const READY = ['briefed', 'ready', 'met:chief', 'met:pip', 'met:quill', 'met:silka', 'met:patch', 'met:wren', 'met:bolt'];
 const DOOR = [300, 530] as const;
@@ -58,11 +58,8 @@ test('Case 01 plays from the door to the key, and opens Case 02', async ({ page 
   await expect(page.locator('.toasts')).toContainText('Case 02 unlocked');
   expect((await read(page)).flags).toContain('solved:inbox');
 
-  // Down to the front wall, then along it to the door.
-  await page.keyboard.down('s');
-  await page.waitForTimeout(4000);
-  await page.keyboard.up('s');
-  await use(page, 'a', AREA_NAMES.meadow);
+  await walkToDoor(page, 'a', AREA_NAMES.meadow);
+  await page.keyboard.press('e');
   await expect.poll(async () => (await read(page)).place, { timeout: 20_000 }).toBe('island');
   await expect(page.locator('.mission')).toContainText('Case 02');
   const back = (await read(page)).position!;

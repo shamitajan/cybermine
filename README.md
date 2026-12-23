@@ -4,9 +4,16 @@
 
 CYBERMINE is a pixel-art adventure game about cybersecurity. You are the newest investigator at CYBERMINE. At 02:47 this morning, someone calling themselves CAVE-IN sealed six buildings and turned the island's systems against it. Walk the island, question the keepers, and work out how it happened.
 
-> **Status:** Stage 3. The island and Case 01, The Inbox, are playable from start to finish. Five more cases follow; see the [roadmap](docs/ROADMAP.md).
+> **Status:** Stage 4. The island and the first two cases are playable from start to finish. Four more follow; see the [roadmap](docs/ROADMAP.md).
 
 ![The CYBERMINE title screen over the island](docs/screenshot.png)
+
+## The cases so far
+
+| | |
+| --- | --- |
+| ![Pip's mail terminal, with a forged sender stamped as evidence](docs/case-01.png) | ![The Cipher Tower, with its great wheel, star chart and locked chest](docs/case-02.png) |
+| **Case 01, The Inbox.** Examine seven messages, prove which are traps, and report the one that opened the gate. Phishing, spoofing, lookalike domains, disguised links and files, safe reporting. | **Case 02, The Hidden Message.** Search the tower for clues and read three messages. Caesar ciphers, Base64, and why encoding is not encryption. |
 
 ## Play
 

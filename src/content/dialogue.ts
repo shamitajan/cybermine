@@ -48,6 +48,10 @@ export const NPC_SCRIPTS: Record<NpcId, Script> = {
       ],
     },
     {
+      when: (f) => f.has('solved:cipher'),
+      lines: say('chief', 'CAVE-IN left its own access key lying about under two layers of tissue paper. Careless, or showing off.', 'Quill says the third lock has let go. That\u2019s Silka\u2019s pavilion, in the marsh. Her site has been letting the wrong people in.'),
+    },
+    {
       when: (f) => f.has('solved:inbox'),
       lines: say('chief', 'So they wrote to Pip as me, with one letter changed. I\u2019ve seen people twice Pip\u2019s age fall for less. Good work.', 'Pip\u2019s old door code is dead. And that key you\u2019re holding fits the Cipher Tower. Professor Quill is waiting, north-west, over the bridge.'),
     },
@@ -94,6 +98,7 @@ export const NPC_SCRIPTS: Record<NpcId, Script> = {
         { label: 'What are the runes?', lines: say('quill', 'The stone to the west? Older than the tower. It is not a cipher at all, only a different alphabet. Encoding is not encryption, investigator. Remember that.') },
       ],
     },
+    { when: (f) => f.has('solved:cipher'), lines: say('quill', 'You read the room before you read the message. Most people do it the other way round, and then they guess.', 'Come back whenever you like. The runestone by the trees might make more sense to you now.') },
     { lines: say('quill', 'A code hides nothing from someone who knows the alphabet. A cipher hides nothing from someone who has the key.') },
   ],
   silka: [
@@ -192,7 +197,7 @@ export const OBJECT_SCRIPTS: Record<ObjectId, Script> = {
   'terminal-relay': [{ lines: [...say('note', 'CYBERMINE TERMINAL 2. Outbound link: ACTIVE. Next signal in 00:41.'), ...say('cavein', 'count with me.')] }],
   'terminal-amber': [{ lines: [...say('note', 'CYBERMINE TERMINAL 3. System time: 01:47. No, 03:47. No, 02:47.'), ...say('cavein', 'when is a thing true? when it is written down. who writes it down? me.')] }],
   mailbox: [{ lines: say('note', 'Stuffed full. The top letter says YOU HAVE WON A BOAT. You leave it where it is.') }],
-  runestone: [{ lines: say('note', 'Q1lCRVJNSU5F. The same twelve marks, over and over. They look random, but they aren\u2019t quite.') }],
+  runestone: [{ when: (f) => f.has('solved:cipher'), lines: say('note', 'Q1lCRVJNSU5F. Sixty-four signs, six lamps each. You can read it now: CYBERMINE. The stone has been saying its own name all along.') }, { lines: say('note', 'Q1lCRVJNSU5F. The same twelve marks, over and over. They look random, but they aren\u2019t quite.') }],
   loom: [{ lines: say('note', 'Silka\u2019s loom. The pattern is perfect except for one thread, which leads off towards the pavilion.') }],
   boat: [{ lines: say('note', 'Juno\u2019s boat, the Safe Harbour.') }],
 };

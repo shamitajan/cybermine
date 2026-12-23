@@ -31,6 +31,9 @@ export interface RoomLayout {
   falling?: { sprite: string; x: number; spread: number; from: number; to: number; every: number };
   glows: { x: number; y: number; tint: number; scale: number; alpha: number }[];
 }
+/** What the player is told after an action, and the state it leaves behind. */
+export interface Outcome<S> { state: S; ok: boolean; title: string; text: string; points: number }
+
 /** What using something in the room leads to. `saved` replaces the work in progress when it has changed. */
 export interface Use { saved?: unknown; talk?: Script; panel?: string }
 export interface Challenge {

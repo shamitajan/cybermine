@@ -1,5 +1,6 @@
 /** Rules of Case 01. Pure functions over a small saved state, so every rule can be tested without a screen. */
 import type { Result } from '../../core/score.ts';
+import type { Outcome as Told } from '../types.ts';
 import { ACTIONS, DIRECTORY, MAILS, REASONS, mailById, partOf, type Reason, type Verdict } from './mail.ts';
 
 export interface InboxState {
@@ -44,8 +45,7 @@ export function restore(saved: unknown): InboxState {
 }
 const add = (list: string[], item: string) => (list.includes(item) ? list : [...list, item]);
 
-/** What the player is told after an action. */
-export interface Outcome { state: InboxState; ok: boolean; title: string; text: string; points: number }
+export type Outcome = Told<InboxState>;
 const good = (state: InboxState, title: string, text: string, points = 0): Outcome => ({ state, ok: true, title, text, points });
 function bad(state: InboxState, key: string, title: string, text: string): Outcome {
   const repeat = state.wrong.includes(key), kind = key.split(':')[0] as 'stamp' | 'sort' | 'report';

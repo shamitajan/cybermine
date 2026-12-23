@@ -18,7 +18,7 @@ export function useMenuKeys<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   useEffect(() => {
     const buttons = () => [...(ref.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? [])];
-    (ref.current?.querySelector<HTMLButtonElement>('button[data-first]') ?? buttons()[0])?.focus();
+    (ref.current?.querySelector<HTMLElement>('[data-first]') ?? buttons()[0])?.focus();
     const offs = [
       on('ui:move', (dir) => {
         const all = buttons(), i = all.indexOf(document.activeElement as HTMLButtonElement);

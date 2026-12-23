@@ -49,13 +49,23 @@ export async function finishTalking(page: Page) {
   for (let i = 0; i < 60 && (await read(page)).talking; i++) { await page.keyboard.press('e'); await page.waitForTimeout(40); }
   expect((await read(page)).talking).toBe(false);
 }
-/** Walk until something can be used, then use it. */
-export async function use(page: Page, key: string, label: string) {
+/** Walk until something can be used. */
+export async function walkTo(page: Page, key: string, label: string) {
   await page.keyboard.down(key);
   await page.waitForFunction((l) => (window as unknown as { cybermine: { getState(): GameState } }).cybermine.getState().prompt?.label === l, label, { timeout: 45_000, polling: 20 });
   await page.keyboard.up(key);
   await expect(page.locator('.prompt')).toContainText(label);
+}
+export async function use(page: Page, key: string, label: string) {
+  await walkTo(page, key, label);
   await page.keyboard.press('e');
+}
+/** Walk back to the doorway from anywhere: down to the front wall, then along it. */
+export async function walkToDoor(page: Page, key: 'a' | 'd', label: string) {
+  await page.keyboard.down('s');
+  await page.waitForTimeout(4000);
+  await page.keyboard.up('s');
+  await walkTo(page, key, label);
 }
 export async function goInside(page: Page, room: string) {
   await page.keyboard.press('e');

@@ -40,7 +40,7 @@ export function App() {
           {shown === 'casefile' && <CaseFile />}
         </div>}
       </>}
-      {!shown && !panel && !closing && <Toasts />}
+      {!shown && !panel && <Toasts />}
     </div>
   );
 }

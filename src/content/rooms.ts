@@ -18,7 +18,7 @@ export interface RoomInfo {
 export const ROOMS: RoomInfo[] = [
   { built: true, id: 'inbox', number: '01', name: 'The Inbox', topic: 'Phishing analysis', keeper: 'pip', area: 'meadow', skills: ['Sender checks', 'Link inspection', 'Attachments'],
     brief: 'The breach began with a letter. Somewhere in the sorting room is the message that opened the gate.' },
-  { built: false, id: 'cipher', number: '02', name: 'The Hidden Message', topic: 'Cryptography', keeper: 'quill', area: 'cipherwood', skills: ['Caesar cipher', 'Base64', 'Keys'],
+  { built: true, id: 'cipher', number: '02', name: 'The Hidden Message', topic: 'Cryptography', keeper: 'quill', area: 'cipherwood', skills: ['Caesar cipher', 'Base64', 'Keys'],
     brief: 'The tower wheel is spinning out letters nobody wrote. Read them and the attacker\u2019s key is yours.' },
   { built: false, id: 'web', number: '03', name: 'The Web Trap', topic: 'Web security', keeper: 'silka', area: 'silkmarsh', skills: ['SQL injection', 'XSS', 'Weak logins'],
     brief: 'The pavilion\u2019s site looks exactly as it should. Three of its threads are cut.' },

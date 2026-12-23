@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { EVIDENCE, allSorted, blank, canReport, examine, file, listing, name, restore, result, sort, stamp, takeHint, type InboxState, type Outcome } from '../../challenges/inbox/case.ts';
 import { ACTIONS, DIRECTORY, DOOR_LOG, MAILS, NOTICE, REASONS, mailById, type Mail, type Part, type Reason } from '../../challenges/inbox/mail.ts';
 import { emit } from '../../core/events.ts';
 import { rankOf } from '../../core/score.ts';
-import { closeCase, getState, saveCase, setState } from '../../core/store.ts';
+import { closeCase, getState, saveCase } from '../../core/store.ts';
 import { useGame, useMenuKeys } from '../hooks.ts';
+import { Paper, StatusNote, leave, type Note } from './parts.tsx';
 
-const leave = () => setState({ panel: null });
 const save = (s: InboxState) => saveCase('inbox', s);
 const load = () => restore(getState().cases.inbox);
 
@@ -16,14 +16,6 @@ export function InboxPanel({ panel }: { panel: string }) {
   if (panel === 'logbook') return <Paper title="Door log: the Inbox" foot="Something went out at 02:44. Three minutes later it was used."><table><tbody>{DOOR_LOG.map(([at, what]) => <tr key={at}><th scope="row">{at}</th><td>{what}</td></tr>)}</tbody></table></Paper>;
   return <Paper title={NOTICE.title} foot="Pinned underneath: a drawing of a penguin, signed Dot."><ol>{NOTICE.steps.map((s) => <li key={s}>{s}</li>)}</ol></Paper>;
 }
-function Paper({ title, foot, children }: { title: string; foot: string; children: ReactNode }) {
-  const ref = useMenuKeys<HTMLElement>();
-  return <section className="paper panel" role="dialog" aria-label={title} ref={ref}><h2>{title}</h2>{children}<p className="foot">{foot}</p><button className="row" onClick={leave}>Step back</button></section>;
-}
-
-/** What the player has just been told, shown along the bottom of the screen. */
-type Note = Pick<Outcome, 'ok' | 'title' | 'text' | 'points'>;
-
 function Terminal() {
   const saved = useGame((g) => g.cases.inbox), s = restore(saved), ref = useMenuKeys<HTMLElement>();
   const [open, setOpen] = useState<string | null>(null), [part, setPart] = useState<string | null>(null), [report, setReport] = useState(false);
@@ -55,10 +47,7 @@ function Terminal() {
         <Lens key={`${mail.id}/${part}`} mail={mail} part={mail.parts.find((p) => p.id === part) ?? null} s={s} onStamp={(r) => act(stamp(load(), mail.id, part!, r), 'stamp')} />
       </> : <div className="blank-mail"><p>{s.done ? 'Every message has been dealt with. Open one to look at the evidence again.' : 'Seven messages reached Pip. At least one of them is a trap.'}</p><p>Open a message on the left. Put anything underlined under the lens before you decide what it is.</p></div>}
       <footer>
-        <div className={`note ${note ? (note.ok ? 'ok' : 'no') : ''}`} role="status" key={note ? note.title + note.text : 'none'}>
-          {note ? <><b>{note.title}{note.points !== 0 && <i>{note.points > 0 ? `+${note.points}` : note.points}</i>}</b> {note.text}</>
-            : s.done ? 'Case closed. Your best result is kept.' : s.read.includes('directory') ? 'Look at what a thing is, not at what it says it is.' : 'Pip keeps everyone\u2019s real address in the green cabinet.'}
-        </div>
+        <StatusNote note={note} idle={s.done ? 'Case closed. Your best result is kept.' : s.read.includes('directory') ? 'Look at what a thing is, not at what it says it is.' : 'Pip keeps everyone\u2019s real address in the green cabinet.'} />
         {s.done
           ? <button onClick={() => { save(blank()); setOpen(null); setPart(null); setReport(false); setNote(null); }}>Work the case again</button>
           : <button onClick={() => act(takeHint(load(), report ? null : open))}>Ask Pip <small>-5</small></button>}

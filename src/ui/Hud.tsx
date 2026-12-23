@@ -45,5 +45,5 @@ export function InteractPrompt() {
 /** Brief notices for commendations and unlocked cases. */
 export function Toasts() {
   const toasts = useGame((s) => s.toasts);
-  return <div className="toasts" role="status">{toasts.slice(0, 3).map((t) => <div key={t.id} className="toast"><img src={asset(t.icon)} alt="" /><div><b>{t.title}</b><span>{t.text}</span></div></div>)}</div>;
+  return <div className="toasts" role="status">{toasts.slice(-3).map((t) => <div key={t.id} className="toast"><img src={asset(t.icon)} alt="" /><div><b>{t.title}</b><span>{t.text}</span></div></div>)}</div>;
 }
