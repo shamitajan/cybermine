@@ -1,4 +1,4 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { on } from '../core/events.ts';
 import { getState, subscribe, type GameState } from '../core/store.ts';
 
@@ -13,16 +13,30 @@ export function useAction(fn: () => void): void {
   useEffect(() => { ref.current = fn; });
   useEffect(() => on('ui:action', () => ref.current()), []);
 }
-/** Lets arrow keys and WASD move between the buttons of a menu, and focuses the first. */
+/** Lets arrow keys and WASD move between the buttons of a menu, and the interact key press them. Focuses the first. */
 export function useMenuKeys<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   useEffect(() => {
     const buttons = () => [...(ref.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? [])];
-    buttons()[0]?.focus();
-    return on('ui:move', (dir) => {
-      const all = buttons(), i = all.indexOf(document.activeElement as HTMLButtonElement);
-      all[(i + (dir === 'down' ? 1 : -1) + all.length) % all.length]?.focus();
-    });
+    (ref.current?.querySelector<HTMLButtonElement>('button[data-first]') ?? buttons()[0])?.focus();
+    const offs = [
+      on('ui:move', (dir) => {
+        const all = buttons(), i = all.indexOf(document.activeElement as HTMLButtonElement);
+        all[(i + (dir === 'down' ? 1 : -1) + all.length) % all.length]?.focus();
+      }),
+      on('ui:action', () => { const el = document.activeElement; if (el instanceof HTMLButtonElement && ref.current?.contains(el)) el.click(); }),
+    ];
+    return () => offs.forEach((f) => f());
   }, []);
   return ref;
+}
+/** Keeps showing the last value for a moment after it becomes null, so a window can animate shut. */
+export function useLeaving<T>(value: T | null, ms = 170): { shown: T | null; leaving: boolean } {
+  const [last, setLast] = useState(value);
+  useEffect(() => {
+    if (value !== null) { setLast(value); return; }
+    const t = setTimeout(() => setLast(null), ms);
+    return () => clearTimeout(t);
+  }, [value, ms]);
+  return { shown: value ?? last, leaving: value === null && last !== null };
 }

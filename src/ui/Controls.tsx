@@ -3,6 +3,7 @@ const KEYS: [string[], string][] = [
   [['Shift'], 'Run'],
   [['E'], 'Talk, look, enter'],
   [['M'], 'Field map'],
+  [['C'], 'Case file'],
   [['Esc'], 'Pause'],
 ];
 export function Controls() {

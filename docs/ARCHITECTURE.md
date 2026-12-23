@@ -18,13 +18,17 @@
 | Events between world and interface | `src/core/events.ts` |
 | Persistent storage | `src/core/storage.ts` |
 | Mission and room progression | `src/core/progression.ts` |
+| Destinations and compass maths | `src/core/navigation.ts` |
+| Walking directions | `src/game/route.ts` |
+| Score and achievements | `src/core/score.ts`, `src/content/achievements.ts` |
 | Dialogue engine | `src/core/dialogue.ts` |
 | Keyboard input | `src/core/input.ts` |
 | World layout | `src/content/world.ts` |
 | Story text and room details | `src/content/dialogue.ts`, `src/content/rooms.ts` |
 | Collision | `src/game/collision.ts`, `src/game/solids.ts` |
 | Movement | `src/game/Walker.ts` (everyone), `src/game/Npc.ts` (strolling) |
-| World scene and interactions | `src/game/WorldScene.ts` |
+| Walking, reaching and hint markers | `src/game/Explorer.ts` |
+| Island scene | `src/game/WorldScene.ts` |
 | Opening cinematic | `src/game/intro.ts` |
 | Weather, light and wildlife | `src/game/ambience.ts` |
 | Audio | `src/audio/sound.ts` |
@@ -38,6 +42,14 @@
 - `src/game` and `src/ui` never import each other.
 - Progress is a set of named flags (`briefed`, `met:pip`, `solved:inbox`). What the player should do next is always calculated from them, never stored.
 - Whoever has focus gets the keys: `worldHasFocus()` in the store is the only place that decides.
+
+## Saving
+
+Saves live under one `localStorage` key and carry a version number. `parseSave` accepts older versions and drops anything damaged, so an update never costs a player their progress. Totals such as the score are recalculated, never stored.
+
+## How the compass finds the way
+
+`RouteFinder` floods the collision grid outward from the destination once, then any position can read off the direction and distance on foot. The pip on the compass therefore leads round trees and over the bridge rather than through them. A test walks every route from the dock.
 
 ## How the island is made
 

@@ -7,6 +7,8 @@ import { LOOKS, drawBolt, drawByte, drawCharacter, drawPortrait, type Dir } from
 import { emblem, logo, props } from './props.ts';
 import { paintWorld } from './ground.ts';
 import { P, type Ramp } from './palette.ts';
+import { compassFace, compassNeedle, doorArrow, flag, folder, guide, mapIcons, mapScroll, miniHead, pauseBars, pip, star, trophy, youArrow } from './icons.ts';
+import { ROOMS } from '../src/content/rooms.ts';
 
 const OUT = new URL('../public/assets/', import.meta.url), GEN = new URL('../src/generated/', import.meta.url);
 mkdirSync(new URL('portraits/', OUT), { recursive: true }); mkdirSync(GEN, { recursive: true });
@@ -15,6 +17,8 @@ function scaled(c: Canvas, s: number): Canvas { const o = new Canvas(c.w * s, c.
 
 const sprites: Record<string, Canvas> = props();
 for (const [k, f] of Object.entries(buildings)) sprites[`building-${k}`] = f();
+sprites['pip-look'] = pip(P.crystal); sprites['pip-new'] = pip(P.amber); sprites['door-locked'] = doorArrow(P.breach); sprites['door-open'] = doorArrow(P.crystal); sprites['door-solved'] = doorArrow(P.amber); sprites['goal-flag'] = flag();
+for (let i = 0; i < 16; i++) sprites[`guide-${i}`] = guide(i);
 const dirs: Dir[] = ['down', 'up', 'side'];
 const cast: Record<string, (d: Dir, s: number, blink?: boolean) => Canvas> = { bolt: drawBolt, byte: drawByte };
 for (const [k, l] of Object.entries(LOOKS)) cast[k] = (d, s, b) => drawCharacter(l, d, s, b);
@@ -35,7 +39,18 @@ const w = paintWorld(); save('ground.png', w.ground); w.foam.forEach((c, i) => s
 writeFileSync(new URL('world.json', GEN), JSON.stringify({ solid: w.solid, scenery: w.scenery, blockers: w.blockers, glints: w.glints }));
 save('logo.png', logo()); save('icon.png', scaled(emblem(), 2));
 for (const k of ['lock', 'open']) save(`mark-${k}.png`, sprites[`mark-${k}`]!);
-// A small painted chart of the island for the field map
-const chart = new Canvas(320, 240); for (let j = 0; j < 240; j++) for (let i = 0; i < 320; i++) { const s = ((j * 4 + 2) * 1280 + i * 4 + 2) * 4; chart.d.set(w.ground.d.subarray(s, s + 4), (j * 320 + i) * 4); }
-save('chart.png', chart);
+// The field map: the painted island at quarter size, with its woods and paths kept legible
+const CHART = 4, chart = new Canvas(320, 240);
+for (let j = 0; j < 240; j++) for (let i = 0; i < 320; i++) { const s = ((j * CHART + 2) * 1280 + i * CHART + 2) * 4; chart.d.set(w.ground.d.subarray(s, s + 4), (j * 320 + i) * 4); }
+const CROWN: [RegExp, Ramp][] = [[/cipher-1/, P.purple], [/cipher/, P.deepwood], [/silk-0/, P.pink], [/silk/, P.jade], [/relay/, P.cool], [/amber-1/, P.red], [/amber/, P.gold], [/tree/, P.grass]];
+for (const [name, X, Y] of [...w.scenery].sort((a, b) => a[2] - b[2])) {
+  const r = name.startsWith('tree') && CROWN.find(([re]) => re.test(name))?.[1]; if (!r) continue;
+  const i = Math.round(X / CHART), j = Math.round(Y / CHART); chart.rect(i - 2, j - 6, 5, 5, r[0]); chart.rect(i - 1, j - 7, 3, 1, r[0]); chart.rect(i - 1, j - 6, 3, 4, r[2]); chart.rect(i - 1, j - 6, 2, 1, r[4]); chart.px(i, j - 1, P.wood[1]);
+}
+mkdirSync(new URL('ui/', OUT), { recursive: true });
+save('ui/chart.png', chart);
+for (const [k, f] of Object.entries(mapIcons)) save(`ui/map-${k}.png`, f());
+for (const k of ['chief', ...ROOMS.map((r) => r.keeper)]) save(`ui/head-${k}.png`, miniHead(sprites[`${k}-down-0`]!, k === 'bolt' ? 5 : 4));
+for (const [k, c] of Object.entries({ flag: flag(), star: star(), you: youArrow(), compass: compassFace(), 'pip-goal': pip(P.amber), 'btn-map': mapScroll(), 'btn-case': folder(), 'btn-pause': pauseBars(), 'trophy-on': trophy(true), 'trophy-off': trophy(false) })) save(`ui/${k}.png`, c);
+for (let i = 0; i < 8; i++) save(`ui/needle-${i}.png`, compassNeedle(i));
 console.log(`art: ${at.length} sprites, atlas ${SIZE}x${atlas.h}, ${w.scenery.length} scenery pieces`);

@@ -4,7 +4,7 @@
 
 CYBERMINE is a pixel-art adventure game about cybersecurity. You are the newest investigator at CYBERMINE. At 02:47 this morning, someone calling themselves CAVE-IN sealed six buildings and turned the island's systems against it. Walk the island, question the keepers, and work out how it happened.
 
-> **Status:** Stage 1. The island, its residents and the opening are playable. The six cases come next; see the [roadmap](docs/ROADMAP.md).
+> **Status:** Stage 2. The island is playable with a map, compass, score and saved progress. The six cases come next; see the [roadmap](docs/ROADMAP.md).
 
 ![The CYBERMINE title screen over the island](docs/screenshot.png)
 
@@ -15,7 +15,8 @@ CYBERMINE is a pixel-art adventure game about cybersecurity. You are the newest 
 | WASD or arrow keys | Walk |
 | Shift | Run |
 | E, Space or Enter | Talk, look, enter |
-| M | Field map |
+| M | Field map: pick a destination and the compass leads you there |
+| C | Case file: score, cases and commendations |
 | Esc | Pause |
 
 Progress is saved in your browser.

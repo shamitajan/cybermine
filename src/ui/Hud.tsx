@@ -2,7 +2,7 @@ import { ROOMS } from '../content/rooms.ts';
 import { metFlag, objective, roomStatus } from '../core/progression.ts';
 import { areaLabel } from '../core/store.ts';
 import { emit } from '../core/events.ts';
-import { useGame } from './hooks.ts';
+import { asset, useGame } from './hooks.ts';
 
 export function MissionPanel() {
   const flags = useGame((s) => s.flags), o = objective(flags);
@@ -33,4 +33,9 @@ export function AreaBanner() {
 export function InteractPrompt() {
   const p = useGame((s) => s.prompt);
   return p ? <button className="prompt" tabIndex={-1} onClick={() => emit('world:interact')}><kbd>E</kbd> {p.verb} {p.label}</button> : null;
+}
+/** Brief notices for commendations and unlocked cases. */
+export function Toasts() {
+  const toasts = useGame((s) => s.toasts);
+  return <div className="toasts" role="status">{toasts.slice(0, 3).map((t) => <div key={t.id} className="toast"><img src={asset(t.icon)} alt="" /><div><b>{t.title}</b><span>{t.text}</span></div></div>)}</div>;
 }

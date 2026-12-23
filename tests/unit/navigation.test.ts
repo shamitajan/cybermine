@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { ACHIEVEMENTS } from '../../src/content/achievements.ts';
+import { ROOMS } from '../../src/content/rooms.ts';
+import { AREA_NAMES, BUILDINGS, CELL, NPCS, PLAYER_START, WORLD_H, WORLD_W } from '../../src/content/world.ts';
+import { guideTo, missionPlaces, placeOf, sector } from '../../src/core/navigation.ts';
+import { metFlag, objective, solvedFlag } from '../../src/core/progression.ts';
+import { better, explorationScore, rankOf, totalScore } from '../../src/core/score.ts';
+import { parseSave } from '../../src/core/storage.ts';
+import { RouteFinder } from '../../src/game/route.ts';
+import { slide } from '../../src/game/collision.ts';
+import { buildCollisionMap, feetAt } from '../../src/game/solids.ts';
+
+test('compass sectors run clockwise from north', () => {
+  assert.deepEqual([[0, -1], [1, 0], [0, 1], [-1, 0]].map(([x, y]) => sector(x!, y!, 8)), [0, 2, 4, 6]);
+  assert.equal(sector(1, -1, 16), 2);
+  assert.equal(sector(-0.01, -1, 16), 0);
+});
+test('a chosen destination overrides the mission, which otherwise picks the nearest step', () => {
+  const none = new Set<string>();
+  assert.equal(guideTo(null, none, PLAYER_START)!.label, 'Chief Brandt');
+  assert.equal(guideTo('vault', none, PLAYER_START)!.label, 'The AI Vault');
+  const briefed = new Set(['briefed']);
+  assert.equal(missionPlaces(briefed).length, 6);
+  assert.equal(guideTo(null, briefed, { x: 300, y: 540 })!.label, 'Pip');
+  assert.equal(guideTo(null, new Set(['briefed', metFlag('pip')]), { x: 300, y: 540 })!.label, 'Professor Quill');
+});
+test('following the compass on foot really arrives, from the dock to every door', () => {
+  const map = buildCollisionMap(), routes = new RouteFinder(map, WORLD_W, WORLD_H, CELL);
+  for (const b of BUILDINGS) {
+    const goal = placeOf(b.id);
+    routes.aim(goal.x, goal.y);
+    let { x, y } = PLAYER_START, last = Infinity;
+    const first = routes.from(x, y)!;
+    assert.ok(first.distance >= Math.hypot(goal.x - x, goal.y - y) - 1, 'a walk is never shorter than a straight line');
+    for (let i = 0; i < 4000 && Math.hypot(goal.x - x, goal.y - y) > 14; i++) {
+      const w = routes.from(x, y)!, d = Math.hypot(w.dx, w.dy) || 1;
+      const feet = feetAt(x, y), to = slide(map, feet, (w.dx / d) * 2, (w.dy / d) * 2);
+      x = to.x + feet.w / 2; y = to.y + feet.h;
+      last = w.distance;
+    }
+    assert.ok(Math.hypot(goal.x - x, goal.y - y) <= 14, `lost on the way to ${b.id}, ${Math.round(last)}px left at ${Math.round(x)},${Math.round(y)}`);
+  }
+});
+test('scores add up and a replay never lowers a record', () => {
+  assert.equal(explorationScore(new Set(['met:pip', 'seen:loom', 'briefed']), new Set(['plaza'])), 25);
+  const low = { score: 50, max: 100, hints: 2, mistakes: 3 }, high = { score: 92, max: 100, hints: 0, mistakes: 0 };
+  assert.equal(better(high, low), high); assert.equal(better(low, high), high); assert.equal(better(undefined, low), low);
+  assert.deepEqual([rankOf(low), rankOf(high)], ['Bronze', 'Gold']);
+  assert.equal(totalScore(new Set(), new Set(), { inbox: high }), 92);
+});
+test('every achievement can be earned and none is free', () => {
+  const nothing = { flags: new Set<string>(), areas: new Set<string>(), results: {} };
+  for (const a of ACHIEVEMENTS) assert.equal(a.earned(nothing), false, a.id);
+  assert.ok(ACHIEVEMENTS.find((a) => a.id === 'listener')!.earned({ ...nothing, flags: new Set(NPCS.map((n) => metFlag(n.id))) }));
+  assert.ok(ACHIEVEMENTS.find((a) => a.id === 'cartographer')!.earned({ ...nothing, areas: new Set(Object.keys(AREA_NAMES)) }));
+});
+test('a Stage 1 save carries straight over', () => {
+  const s = parseSave('{"version":1,"flags":["arrived","briefed"],"areas":["plaza"],"position":{"x":640,"y":580},"muted":true}');
+  assert.deepEqual([s.version, s.flags, s.areas, s.position, s.muted, s.destination, s.results], [2, ['arrived', 'briefed'], ['plaza'], { x: 640, y: 580 }, true, null, {}]);
+});
+test('bad destinations and results in a save are dropped', () => {
+  const s = parseSave('{"version":2,"destination":"moon","results":{"inbox":{"score":"x"},"cipher":{"score":1,"max":2,"hints":0,"mistakes":0},"hq":{"score":1,"max":2,"hints":0,"mistakes":0}}}');
+  assert.equal(s.destination, null);
+  assert.deepEqual(Object.keys(s.results), ['cipher']);
+});
+test('the mission always points somewhere until the island is secured', () => {
+  const f = new Set(['briefed', 'ready', ...ROOMS.map((r) => metFlag(r.keeper))]);
+  for (const r of ROOMS) { assert.deepEqual(objective(f).targets, [{ building: r.id }]); f.add(solvedFlag(r.id)); }
+  assert.deepEqual(objective(f).targets, []);
+});

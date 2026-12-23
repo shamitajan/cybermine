@@ -1,6 +1,6 @@
 /** Keyboard handling. Decides whether a key belongs to the world or the interface. */
 import { emit } from './events.ts';
-import { getState, moveTopicCursor, setState, worldHasFocus } from './store.ts';
+import { getState, moveTopicCursor, setState, worldHasFocus, type Overlay } from './store.ts';
 
 const DIRS: Record<string, 'up' | 'down' | 'left' | 'right'> = {
   KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
@@ -27,12 +27,21 @@ function action(): void {
 function escape(): void {
   const s = getState();
   if (s.mode === 'intro') emit('intro:skip');
-  else if (s.mode !== 'play') setState({ overlay: null });
+  else if (s.mode !== 'play') return;
+  else if (s.overlay) setState({ overlay: null });
   else if (s.room) setState({ room: null });
-  else if (!s.dialogue) setState({ overlay: s.overlay ? null : 'menu' });
+  else if (s.panel) setState({ panel: null });
+  else if (!s.dialogue && !s.closing) setState({ overlay: 'menu' });
+}
+/** Open a window, or close it if it is already open. Never interrupts a conversation or an instrument. */
+function toggle(overlay: NonNullable<Overlay>): void {
+  if (worldHasFocus()) setState({ overlay });
+  else if (getState().overlay) setState({ overlay: getState().overlay === overlay ? null : overlay });
 }
 
 function down(e: KeyboardEvent): void {
+  // Typing an answer must never walk the player or open a window.
+  if (e.target instanceof HTMLInputElement) { if (e.code === 'Escape') e.target.blur(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const dir = DIRS[e.code], onButton = e.target instanceof HTMLButtonElement;
   if (dir || e.code.startsWith('Shift')) held.add(e.code);
@@ -51,7 +60,8 @@ function down(e: KeyboardEvent): void {
     e.preventDefault();
     action();
   } else if (e.code === 'Escape') escape();
-  else if (e.code === 'KeyM' && getState().mode === 'play' && !getState().dialogue && !getState().room) setState({ overlay: getState().overlay === 'map' ? null : 'map' });
+  else if (e.code === 'KeyM') toggle('map');
+  else if (e.code === 'KeyC') toggle('casefile');
 }
 
 export function listenForKeys(): void {

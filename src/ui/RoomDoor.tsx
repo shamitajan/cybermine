@@ -2,14 +2,13 @@ import { roomById } from '../content/rooms.ts';
 import type { RoomId } from '../content/world.ts';
 import { previousRoom, roomStatus } from '../core/progression.ts';
 import { setState } from '../core/store.ts';
-import { asset, useAction, useGame, useMenuKeys } from './hooks.ts';
+import { asset, useGame, useMenuKeys } from './hooks.ts';
 
 /** The security panel shown at a challenge door. */
 export function RoomDoor({ id }: { id: RoomId }) {
   const flags = useGame((s) => s.flags), ref = useMenuKeys<HTMLElement>();
   const r = roomById(id), locked = roomStatus(id, flags) === 'locked', prev = previousRoom(id);
   const close = () => setState({ room: null });
-  useAction(close);
   return (
     <div className="veil">
       <section className={`door panel ${locked ? 'locked' : 'open'}`} role="dialog" aria-label={r.name} ref={ref}>
