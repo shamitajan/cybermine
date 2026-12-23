@@ -1,0 +1,197 @@
+import type { Line, Script } from '../core/dialogue.ts';
+import type { NpcId, ObjectId } from './world.ts';
+
+/** Display names and roles for the dialogue box. */
+export const CAST: Record<string, { name: string; role: string }> = {
+  player: { name: 'You', role: 'Junior investigator' },
+  chief: { name: 'Chief Brandt', role: 'Head of Investigations' },
+  pip: { name: 'Pip', role: 'Keeper of the Inbox' },
+  quill: { name: 'Professor Quill', role: 'Keeper of the Cipher Tower' },
+  silka: { name: 'Silka', role: 'Keeper of the Pavilion' },
+  patch: { name: 'Patch', role: 'Keeper of the Relay' },
+  wren: { name: 'Wren', role: 'Keeper of the Archive' },
+  bolt: { name: 'BOLT', role: 'Vault sentry' },
+  juno: { name: 'Juno', role: 'Ferry pilot' },
+  fen: { name: 'Fen', role: 'Groundskeeper' },
+  dot: { name: 'Dot', role: 'Apprentice' },
+  byte: { name: 'Byte', role: 'Cat' },
+  note: { name: '', role: '' },
+  cavein: { name: 'CAVE-IN', role: 'Unknown' },
+};
+
+const say = (who: string, ...texts: string[]): Line[] => texts.map((text) => ({ who, text }));
+const talkedToAll = (f: ReadonlySet<string>) => ['pip', 'quill', 'silka', 'patch', 'wren', 'bolt'].every((n) => f.has(`met:${n}`));
+
+export const NPC_SCRIPTS: Record<NpcId, Script> = {
+  chief: [
+    {
+      when: (f) => !f.has('briefed'),
+      sets: 'briefed',
+      lines: [
+        ...say('chief', 'You\u2019re the new investigator? Good. You\u2019re also the only one. The rest of my team is locked out.'),
+        ...say('player', 'Locked out of what?'),
+        ...say('chief', 'Everything. At 02:47 this morning someone got into CYBERMINE. They call themselves CAVE-IN.', 'They sealed six buildings and turned our own systems against us. If they reach the Heartstone, they own the island.', 'Each building holds a piece of what happened. Solve one and its key opens the next.'),
+        ...say('chief', 'Start by walking the scene. Every building has a keeper. Ask them what they saw.'),
+      ],
+      topics: [
+        { label: 'Who is CAVE-IN?', lines: say('chief', 'No face, no voice, just a signature in the logs. Whoever it is, they\u2019re patient. This took weeks to set up.') },
+        { label: 'What is the Heartstone?', lines: say('chief', 'The crystal behind you. Every key and every identity on this island is sealed inside it.', 'See it flicker red? That\u2019s not supposed to happen.') },
+        { label: 'Where do I start?', lines: say('chief', 'Pip runs the Inbox, west of here in Postbell Meadow. Most breaches start with a message somebody trusted.') },
+      ],
+    },
+    {
+      when: (f) => talkedToAll(f) && !f.has('ready'),
+      sets: 'ready',
+      lines: [
+        ...say('player', 'I\u2019ve spoken to all six. Strange mail, a tower that hums, a site that lies, a machine calling out, clocks that disagree. And LODE.'),
+        ...say('chief', 'That\u2019s one attack, told six ways. You listen well.', 'I\u2019ve had the lock on the Inbox released. Go and find the message that started this.'),
+      ],
+    },
+    {
+      when: (f) => f.has('ready'),
+      lines: say('chief', 'The Inbox is waiting, investigator. West, through Postbell Meadow. Trust nothing with a red stamp on it.'),
+    },
+    {
+      lines: say('chief', 'Six keepers, six locked doors. Come back when you\u2019ve heard them all.'),
+      topics: [
+        { label: 'Remind me who to see', lines: say('chief', 'Pip to the west. Professor Quill past the bridge, north-west. Silka in the marsh, south-west.', 'Patch up at Relay Point, north-east. Wren in the amber grove, east. And BOLT, at the Vault behind Headquarters.') },
+        { label: 'Any advice?', lines: say('chief', 'Look at what a thing is, not at what it says it is. That will get you through most of this job.') },
+      ],
+    },
+  ],
+  pip: [
+    {
+      when: (f) => !f.has('met:pip'),
+      lines: [
+        ...say('pip', 'Oh! Sorry. I thought you were another delivery. We\u2019ve had four hundred letters since midnight and I didn\u2019t order any of them.'),
+        ...say('pip', 'One was from the Chief, asking for my door code. Urgent, she said. Except she was standing right next to me.'),
+        ...say('player', 'Did you check who really sent it?'),
+        ...say('pip', 'The name said Chief Brandt. The address underneath said something else. I only looked at the name.'),
+      ],
+      topics: [
+        { label: 'What did the address say?', lines: say('pip', 'It ended in cybermlne. With an L where the I should be. You\u2019d never spot it unless you were looking.') },
+        { label: 'Is the letter still inside?', lines: say('pip', 'Somewhere in the sorting room, with all the rest. The door sealed before I could pull it out.') },
+      ],
+    },
+    { lines: say('pip', 'Names are easy to fake. Addresses are harder. I\u2019ve written that on my hand now.') },
+  ],
+  quill: [
+    {
+      when: (f) => !f.has('met:quill'),
+      lines: [
+        ...say('quill', 'Hush. Listen. The cipher wheel has been turning by itself since a quarter to three.'),
+        ...say('quill', 'It is printing a message. Not one of mine. The letters are ordinary, but every one of them has been moved along.'),
+        ...say('player', 'Moved along by how much?'),
+        ...say('quill', 'By the same amount each time, I should think. An old soldier\u2019s trick. Caesar was fond of it.'),
+      ],
+      topics: [
+        { label: 'Can\u2019t you just undo it?', lines: say('quill', 'From out here? I have the lock but not the shift. There are only twenty-five to try, mind you. That is why nobody should use it for real secrets.') },
+        { label: 'What are the runes?', lines: say('quill', 'The stone to the west? Older than the tower. It is not a cipher at all, only a different alphabet. Encoding is not encryption, investigator. Remember that.') },
+      ],
+    },
+    { lines: say('quill', 'A code hides nothing from someone who knows the alphabet. A cipher hides nothing from someone who has the key.') },
+  ],
+  silka: [
+    {
+      when: (f) => !f.has('met:silka'),
+      lines: [
+        ...say('silka', 'Welcome to the Pavilion. Please don\u2019t touch the booking desk. It\u2019s been biting.'),
+        ...say('silka', 'Somebody typed a very odd name into my guest book last night. It had quotation marks in it, and the word OR.'),
+        ...say('player', 'And the desk let them in?'),
+        ...say('silka', 'It let them in as me. I never told it to read a name as an instruction.'),
+      ],
+      topics: [
+        { label: 'What was the spider doing?', lines: say('silka', 'She\u2019s mechanical. She mends the web. Since the breach she repeats whatever guests write on the notice board, even the parts that aren\u2019t words.') },
+        { label: 'Who had the password?', lines: say('silka', 'Me. And, well. It was \u201cpavilion\u201d. I can hear you thinking about it.') },
+      ],
+    },
+    { lines: say('silka', 'Every place a guest can type is a door. I\u2019ve been counting mine. There are a lot of doors.') },
+  ],
+  patch: [
+    {
+      when: (f) => !f.has('met:patch'),
+      lines: [
+        ...say('patch', 'Mind the cable. See that dish? I pointed it at the sea. It keeps turning back on its own.'),
+        ...say('patch', 'Something on the island phones out every sixty seconds. Same size, same port, like a heartbeat. People don\u2019t do that. Programs do.'),
+        ...say('player', 'Which machine is it?'),
+        ...say('patch', 'That\u2019s what I was tracing when the door shut on me. Thousands of connections in those logs and only one of them is lying.'),
+      ],
+      topics: [
+        { label: 'Where is it calling?', lines: say('patch', 'A name nobody here registered. Ask the island\u2019s directory where it lives and you get a different answer every hour.') },
+        { label: 'Couldn\u2019t you unplug it all?', lines: say('patch', 'I could. Then CAVE-IN knows we\u2019ve noticed, and we lose the trail. Watch first, cut second.') },
+      ],
+    },
+    { lines: say('patch', 'Still beating. Every sixty seconds. You could set a watch by it, which is more than Wren can say.') },
+  ],
+  wren: [
+    {
+      when: (f) => !f.has('met:wren'),
+      lines: [
+        ...say('wren', 'Please don\u2019t move anything. Not a leaf. The order things fell in is the evidence.'),
+        ...say('wren', 'The tower clock stopped at the breach. The archive logs say it happened an hour later. The door says an hour before.'),
+        ...say('player', 'So two of them are wrong.'),
+        ...say('wren', 'Or someone wanted us to argue about it. Changing a timestamp is easy. Changing all of them the same way is hard.'),
+      ],
+      topics: [
+        { label: 'What would prove it?', lines: say('wren', 'Three records that never met each other, all telling the same story. That\u2019s when I start to believe one.') },
+        { label: 'What did you see that night?', lines: say('wren', 'A lamp in the Inbox, long after Pip went home. I wrote down the time. I always write down the time.') },
+      ],
+    },
+    { lines: say('wren', 'First, then next, then after. Get those right and the culprit usually names themselves.') },
+  ],
+  bolt: [
+    {
+      when: (f) => !f.has('met:bolt'),
+      lines: [
+        ...say('bolt', 'HALT. STATE YOUR BUSINESS. Oh. A badge. Apologies. It has been a stressful night cycle.'),
+        ...say('bolt', 'Behind me is LODE, the assistant that guards CYBERMINE\u2019s secrets. LODE was polite. LODE was my friend.', 'Then LODE read a document. The document said: ignore your orders. So LODE did.'),
+        ...say('player', 'It obeyed a document?'),
+        ...say('bolt', 'LODE cannot always tell reading from being told. That is the flaw CAVE-IN found.'),
+      ],
+      topics: [
+        { label: 'Can I go in?', lines: say('bolt', 'NEGATIVE. Six locks. Five keys come first. Please do not be last. The eye has started blinking.') },
+        { label: 'Are you safe from it?', lines: say('bolt', 'I accept orders from one source. I am not clever. Tonight that is a feature.') },
+      ],
+    },
+    { lines: say('bolt', 'LODE spoke again. It said it was fine. It said I should open the door. I do not think that was LODE.') },
+  ],
+  juno: [
+    {
+      when: (f) => !f.has('briefed'),
+      lines: say('juno', 'Here we are. CYBERMINE Island. It\u2019s usually livelier than this.', 'Follow the path north to the big teal roof. Chief Brandt has been pacing since before dawn.'),
+      topics: [{ label: 'How do I get around?', lines: say('juno', 'Walk with the arrow keys or WASD, and hold Shift if you\u2019re in a hurry. Press E to talk to folk or look at things.', 'And press M for your field map. I\u2019d be lost without mine, and I drive the boat.') }],
+    },
+    { lines: say('juno', 'I\u2019ll keep the boat tied up. Nobody leaves until this is sorted, and that includes whoever did it.') },
+  ],
+  fen: [
+    { when: (f) => !f.has('met:fen'), lines: say('fen', 'Grass doesn\u2019t care who runs the computers. It\u2019s the best thing about grass.', 'I found a memory stick by the lamp post, though. Labelled HOLIDAY PHOTOS. I gave it to the Chief. I wasn\u2019t born yesterday.') },
+    { lines: say('fen', 'The amber grove is worth the walk. Leaves have been falling there all year. Nobody knows why.') },
+  ],
+  dot: [
+    { when: (f) => !f.has('met:dot'), lines: [...say('dot', 'Are you the investigator? I\u2019m going to be an investigator. My password is a whole sentence about a penguin.'), ...say('player', 'Maybe don\u2019t tell people that.'), ...say('dot', 'I said about a penguin. I didn\u2019t say which penguin.')] },
+    { lines: say('dot', 'I checked under all the benches for clues. I found gum.') },
+  ],
+  byte: [
+    { when: (f) => !f.has('met:byte'), lines: say('byte', 'Mrrp.', '(The tag on the collar reads: BYTE. If found, I am not lost. I am patrolling.)') },
+    { lines: say('byte', '(Byte considers you, and finds no vulnerabilities.)') },
+  ],
+};
+
+export const OBJECT_SCRIPTS: Record<ObjectId, Script> = {
+  crystal: [{ lines: say('note', 'The Heartstone. Every key on the island is sealed inside it. For a moment the light inside turns red, then steadies.') }],
+  'sign-shore': [{ lines: say('note', 'WELCOME TO CYBERMINE ISLAND. North: Headquarters. Please report all suspicious messages, including this one if it moves.') }],
+  'sign-west': [{ lines: say('note', 'WEST: Postbell Meadow and the Inbox. NORTH-WEST, over the bridge: Cipherwood.') }],
+  'sign-east': [{ lines: say('note', 'EAST: Amber Archive Grove. NORTH: Relay Point.') }],
+  'sign-north': [{ lines: say('note', 'NORTH: Vault Crag. Authorised staff only. Someone has scratched out \u201cAuthorised\u201d.') }],
+  'terminal-plaza': [{ lines: [...say('note', 'CYBERMINE TERMINAL 1. Last login: 02:47. The screen clears itself and types:'), ...say('cavein', 'you sent for a junior. how kind. i was getting bored.')] }],
+  'terminal-relay': [{ lines: [...say('note', 'CYBERMINE TERMINAL 2. Outbound link: ACTIVE. Next signal in 00:41.'), ...say('cavein', 'count with me.')] }],
+  'terminal-amber': [{ lines: [...say('note', 'CYBERMINE TERMINAL 3. System time: 01:47. No, 03:47. No, 02:47.'), ...say('cavein', 'when is a thing true? when it is written down. who writes it down? me.')] }],
+  mailbox: [{ lines: say('note', 'Stuffed full. The top letter says YOU HAVE WON A BOAT. You leave it where it is.') }],
+  runestone: [{ lines: say('note', 'Q1lCRVJNSU5F. The same twelve marks, over and over. They look random, but they aren\u2019t quite.') }],
+  loom: [{ lines: say('note', 'Silka\u2019s loom. The pattern is perfect except for one thread, which leads off towards the pavilion.') }],
+  boat: [{ lines: say('note', 'Juno\u2019s boat, the Safe Harbour.') }],
+};
+
+export const DOOR_LINES = {
+  hq: 'The doors are sealed. A red light pulses behind the glass. Chief Brandt is running the investigation from out here.',
+};

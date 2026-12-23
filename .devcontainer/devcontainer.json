@@ -1,0 +1,15 @@
+{
+  "name": "CYBERMINE",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:22-bookworm",
+  "postCreateCommand": "npm ci && npx playwright install --with-deps chromium",
+  "postAttachCommand": "npm run dev",
+  "forwardPorts": [5173],
+  "portsAttributes": {
+    "5173": { "label": "CYBERMINE", "onAutoForward": "openPreview" }
+  },
+  "customizations": {
+    "vscode": {
+      "settings": { "editor.tabSize": 2, "files.eol": "\n", "typescript.tsdk": "node_modules/typescript/lib" }
+    }
+  }
+}

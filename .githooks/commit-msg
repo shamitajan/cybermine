@@ -1,0 +1,3 @@
+#!/bin/sh
+# CYBERMINE attribution policy (see AGENTS.md): no co-author trailers, no AI attribution.
+exec node "$(git rev-parse --show-toplevel)/scripts/check-attribution.mjs" --message "$1"
