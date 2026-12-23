@@ -24,7 +24,7 @@ export const ROOMS: RoomInfo[] = [
     brief: 'The tower wheel is spinning out letters nobody wrote. Read them and the attacker\u2019s key is yours.' },
   { built: true, id: 'web', landmark: 'the silk pavilion', number: '03', name: 'The Web Trap', topic: 'Web security', keeper: 'silka', area: 'silkmarsh', skills: ['SQL injection', 'XSS', 'Weak logins'],
     brief: 'The pavilion\u2019s site looks exactly as it should. Three of its threads are cut.' },
-  { built: false, id: 'network', landmark: 'the big dish', number: '04', name: 'The Network', topic: 'Network security', keeper: 'patch', area: 'relay', skills: ['DNS', 'TCP', 'Traffic logs'],
+  { built: true, id: 'network', landmark: 'the big dish', number: '04', name: 'The Network', topic: 'Network security', keeper: 'patch', area: 'relay', skills: ['DNS', 'TCP', 'Traffic logs'],
     brief: 'One machine on this island has been calling out every sixty seconds, all night.' },
   { built: false, id: 'evidence', landmark: 'the clock house', number: '05', name: 'The Evidence Room', topic: 'Digital forensics', keeper: 'wren', area: 'amber', skills: ['Timelines', 'System logs', 'Processes'],
     brief: 'Every clock in the archive disagrees. Put the night back in order.' },

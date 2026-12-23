@@ -4,7 +4,7 @@
 
 CYBERMINE is a pixel-art adventure game about cybersecurity. You are the newest investigator at CYBERMINE. At 02:47 this morning, someone calling themselves CAVE-IN sealed six buildings and turned the island's systems against it. Walk the island, question the keepers, and work out how it happened.
 
-> **Status:** Stage 5. The island and the first three cases are playable from start to finish. Three more follow; see the [roadmap](docs/ROADMAP.md).
+> **Status:** Stage 6. The island and the first four cases are playable from start to finish. Two more follow; see the [roadmap](docs/ROADMAP.md).
 
 ![The CYBERMINE title screen over the island](docs/screenshot.png)
 
@@ -16,6 +16,8 @@ CYBERMINE is a pixel-art adventure game about cybersecurity. You are the newest 
 | **Case 01, The Inbox.** Examine seven messages, prove which are traps, and report the one that opened the gate. Phishing, spoofing, lookalike domains, disguised links and files, safe reporting. | **Case 02, The Hidden Message.** Search the tower for clues and read three messages. Caesar ciphers, Base64, and why encoding is not encryption. |
 | ![Silka's pavilion, with a great silver web, a booking desk and a loom](docs/case-03.png) | ![The practice site, showing which part of a name the desk reads as an order](docs/case-03-desk.png) |
 | **Case 03, The Web Trap.** Find the three requests that cut the pavilion's website, repeat each trick on a practice copy, then mend it and test the mend. | SQL injection, cross-site scripting, weak logins, stolen sessions, and why a good fix still lets honest guests in. Everything is a simulation: nothing the player builds is ever run. |
+| ![The relay station, with a great round scope, a call box and five humming machines](docs/case-04.png) | ![The traffic scope, showing one machine calling out every sixty seconds](docs/case-04-scope.png) |
+| **Case 04, The Network.** Tune out an hour of honest traffic, find the machine that calls home every minute, and work out which one it really is. | Network logs, ports, DNS, the TCP handshake, beaconing, borrowed addresses, and why you pull the cable but leave the power on. The traffic is invented and no connection is ever made. |
 
 ## Play
 
