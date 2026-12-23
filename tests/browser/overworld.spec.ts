@@ -36,6 +36,20 @@ test('the chief briefs the player and the mission moves on', async ({ page }) =>
   await expect(page.locator('.mission')).toContainText('red roof');
 });
 
+test('one press finishes a line, and the next moves on', async ({ page }) => {
+  await resumeAt(page, 690, 494);
+  await expect(page.locator('.prompt')).toContainText('Chief Brandt');
+  await page.keyboard.press('e');
+  const words = page.locator('.dialogue .words p');
+  await expect(words).toContainText('new investigator');
+  await page.keyboard.press('e');
+  // Long enough for a dozen letters, had the typing carried on.
+  await page.waitForTimeout(250);
+  await expect(page.locator('.dialogue .ghost')).toBeEmpty({ timeout: 1 });
+  await page.keyboard.press('e');
+  await expect(words).toContainText('Locked out of what?', { timeout: 1000 });
+});
+
 for (const [name, x, y] of [['The Hidden Message', 262, 272], ['The Web Trap', 400, 782], ['The Network', 1016, 294], ['The Evidence Room', 1010, 594], ['The AI Vault', 640, 216]] as const) {
   test(`${name} has a sealed door`, async ({ page }) => {
     await resumeAt(page, x, y);
