@@ -25,7 +25,9 @@ test('Case 01 plays from a new game to the key, and opens Case 02', async ({ pag
   await page.keyboard.press('e');
   await finishTalking(page);
   await followCompass(page, 'Case 01: The Inbox');
-  const outside = (await read(page)).position;
+  // They arrive at a run, so let them come to a stop before noting where they stand.
+  let outside = { x: 0, y: 0 };
+  await expect.poll(async () => { const was = outside; outside = (await read(page)).position!; return Math.hypot(outside.x - was.x, outside.y - was.y); }, { intervals: [250] }).toBe(0);
   await goInside(page, 'inbox');
   await expect(page.locator('.dialogue')).toBeVisible();
   await finishTalking(page);
@@ -72,7 +74,7 @@ test('Case 01 plays from a new game to the key, and opens Case 02', async ({ pag
   await expect.poll(async () => (await read(page)).place, { timeout: 20_000 }).toBe('island');
   await expect(page.locator('.mission')).toContainText('Case 02');
   const back = (await read(page)).position!;
-  expect(Math.hypot(back.x - outside!.x, back.y - outside!.y)).toBeLessThan(4);
+  expect(Math.hypot(back.x - outside.x, back.y - outside.y)).toBeLessThan(4);
 });
 
 test('work inside a case survives leaving, quitting and reloading', async ({ page }) => {

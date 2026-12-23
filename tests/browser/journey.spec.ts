@@ -65,6 +65,16 @@ for (const key of ['e', 'Space', 'Enter']) {
     await goInside(page, 'inbox', key);
   });
 }
+test('stepping straight back from a door leaves its prompt up', async ({ page }) => {
+  await resumeAt(page, 300, 530);
+  await expect(page.locator('.prompt')).toContainText('The Inbox');
+  // Both keys land between two frames, as they can on a slow computer.
+  await page.evaluate(() => { for (const code of ['KeyE', 'Escape']) window.dispatchEvent(new KeyboardEvent('keydown', { code })); });
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await use(page, 'The Inbox');
+  await expect(page.getByRole('dialog', { name: 'The Inbox' })).toBeVisible();
+});
+
 test('a save from before this fix, stuck outside the Inbox, can now walk in', async ({ page }) => {
   await resumeAt(page, 300, 530, ['briefed', 'met:chief', 'met:pip'], { version: 1 });
   await expect(page.locator('.mission')).toContainText('Case 01: The Inbox');

@@ -2,7 +2,7 @@
 import Phaser from 'phaser';
 import { emit } from '../core/events.ts';
 import { intent } from '../core/input.ts';
-import { setState, worldHasFocus, type Prompt } from '../core/store.ts';
+import { getState, setState, worldHasFocus, type Prompt } from '../core/store.ts';
 import { overlaps, type CollisionMap } from './collision.ts';
 import type { Npc } from './Npc.ts';
 import type { Walker } from './Walker.ts';
@@ -82,7 +82,8 @@ export class Explorer {
       h.setVisible(true).setFrame(frame).setPosition(Math.round(t.x), Math.round(t.y - t.top - 4 - bob));
     }
     for (let i = used; i < this.hints.length; i++) this.hints[i]!.setVisible(false);
-    if (best !== this.current) { this.current = best; setState({ prompt: best ? best.prompt() : null }); }
+    // The prompt may have been cleared by a window that opened and closed between two frames.
+    if (best !== this.current || (best && !getState().prompt)) { this.current = best; setState({ prompt: best ? best.prompt() : null }); }
     this.marker.setVisible(!!best);
     if (best) this.marker.setPosition(Math.round(best.x), Math.round(best.y - best.top - 8 - bob)).setFrame(`mark-${best.mark}`);
   }
