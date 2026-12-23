@@ -21,16 +21,20 @@ CYBERMINE is a pixel-art adventure game about cybersecurity. You are the newest 
 | --- | --- |
 | WASD or arrow keys | Walk |
 | Shift | Run |
-| E, Space or Enter | Talk, look, enter |
+| E, Space or Enter | Talk, look, go through a door |
 | M | Field map: pick a destination and the compass leads you there |
 | C | Case file: score, cases and commendations |
 | Esc | Pause |
+
+**Your first case:** from the dock, follow the path north to Headquarters, then west to the red roof with the CASE 01 board outside. Walk up to the blue door and press E, then choose **Begin investigation**. The compass leads the way, and the map (M) can guide you to any building. To leave a building, use the doormat or the pause menu.
 
 Progress is saved in your browser.
 
 ## Develop
 
 Open the repository in GitHub Codespaces (**Code > Codespaces > Create codespace on main**). It installs everything, starts the game and opens a preview.
+
+If your Codespace is older than the latest version, update it with `git pull && npm ci`. The title screen shows the version you are playing.
 
 ```sh
 npm run dev           # run the game

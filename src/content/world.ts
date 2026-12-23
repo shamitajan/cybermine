@@ -135,6 +135,7 @@ export const OBJECTS: ObjectPlacement[] = [
 
 /** Purely decorative pieces placed by hand. */
 export const DECOR: { sprite: string; x: number; y: number; solidW: number; solidH: number }[] = [
+  { sprite: 'case-sign', x: 266, y: 550, solidW: 30, solidH: 5 },
   { sprite: 'lamp', x: 548, y: 500, solidW: 6, solidH: 5 },
   { sprite: 'lamp', x: 732, y: 482, solidW: 6, solidH: 5 },
   { sprite: 'lamp', x: 560, y: 572, solidW: 6, solidH: 5 },

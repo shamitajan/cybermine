@@ -19,11 +19,10 @@ test('compass sectors run clockwise from north', () => {
 test('a chosen destination overrides the mission, which otherwise picks the nearest step', () => {
   const none = new Set<string>();
   assert.equal(guideTo(null, none, PLAYER_START)!.label, 'Chief Brandt');
-  assert.equal(guideTo('vault', none, PLAYER_START)!.label, 'The AI Vault');
+  assert.equal(guideTo('vault', none, PLAYER_START)!.label, 'Case 06: The AI Vault');
   const briefed = new Set(['briefed']);
-  assert.equal(missionPlaces(briefed).length, 6);
-  assert.equal(guideTo(null, briefed, { x: 300, y: 540 })!.label, 'Pip');
-  assert.equal(guideTo(null, new Set(['briefed', metFlag('pip')]), { x: 300, y: 540 })!.label, 'Professor Quill');
+  assert.equal(missionPlaces(briefed).length, 1);
+  assert.equal(guideTo(null, briefed, PLAYER_START)!.label, 'Case 01: The Inbox');
 });
 test('following the compass on foot really arrives, from the dock to every door', () => {
   const map = buildCollisionMap(), routes = new RouteFinder(map, WORLD_W, WORLD_H, CELL);

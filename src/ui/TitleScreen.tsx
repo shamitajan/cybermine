@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ROOMS } from '../content/rooms.ts';
 import { emit } from '../core/events.ts';
 import { hasSave, setMuted } from '../core/store.ts';
 import { Controls } from './Controls.tsx';
@@ -18,6 +19,7 @@ export function TitleScreen() {
       {page === 'menu' && <MainMenu onControls={() => setPage('controls')} onRestart={() => setPage('confirm')} />}
       {page === 'controls' && <Sheet back={() => setPage('menu')}><Controls /></Sheet>}
       {page === 'confirm' && <Confirm back={() => setPage('menu')} />}
+      <p className="build">Cases {ROOMS.filter((r) => r.built).map((r) => r.number).join(' and ')} playable. Version {__BUILD__}</p>
     </div>
   );
 }

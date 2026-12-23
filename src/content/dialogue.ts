@@ -25,18 +25,26 @@ const talkedToAll = (f: ReadonlySet<string>) => ['pip', 'quill', 'silka', 'patch
 export const NPC_SCRIPTS: Record<NpcId, Script> = {
   chief: [
     {
+      when: (f) => !f.has('briefed') && f.has('solved:inbox'),
+      sets: 'briefed',
+      lines: [
+        ...say('chief', 'You\u2019re the new investigator? You\u2019ve been in the Inbox already. Pip told me. I was going to brief you first.', 'Well. You found the message that opened the gate, so consider yourself briefed.'),
+        ...say('chief', 'They call themselves CAVE-IN. Five buildings to go. The key you\u2019re holding fits the Cipher Tower, north-west, over the bridge.'),
+      ],
+    },
+    {
       when: (f) => !f.has('briefed'),
       sets: 'briefed',
       lines: [
         ...say('chief', 'You\u2019re the new investigator? Good. You\u2019re also the only one. The rest of my team is locked out.'),
         ...say('player', 'Locked out of what?'),
         ...say('chief', 'Everything. At 02:47 this morning someone got into CYBERMINE. They call themselves CAVE-IN.', 'They sealed six buildings and turned our own systems against us. If they reach the Heartstone, they own the island.', 'Each building holds a piece of what happened. Solve one and its key opens the next.'),
-        ...say('chief', 'Start by walking the scene. Every building has a keeper. Ask them what they saw.'),
+        ...say('chief', 'I\u2019ve forced one lock already: the Inbox. Red roof, west along the path. Go in and find the message that started this.'),
       ],
       topics: [
         { label: 'Who is CAVE-IN?', lines: say('chief', 'No face, no voice, just a signature in the logs. Whoever it is, they\u2019re patient. This took weeks to set up.') },
         { label: 'What is the Heartstone?', lines: say('chief', 'The crystal behind you. Every key and every identity on this island is sealed inside it.', 'See it flicker red? That\u2019s not supposed to happen.') },
-        { label: 'Where do I start?', lines: say('chief', 'Pip runs the Inbox, west of here in Postbell Meadow. Most breaches start with a message somebody trusted.') },
+        { label: 'Where do I start?', lines: say('chief', 'The Inbox. Follow the path west to Postbell Meadow and look for the red roof. Walk up to the blue door and go in. Pip will meet you inside.', 'The other keepers are worth talking to as well, whenever you pass them.') },
       ],
     },
     {
@@ -44,7 +52,7 @@ export const NPC_SCRIPTS: Record<NpcId, Script> = {
       sets: 'ready',
       lines: [
         ...say('player', 'I\u2019ve spoken to all six. Strange mail, a tower that hums, a site that lies, a machine calling out, clocks that disagree. And LODE.'),
-        ...say('chief', 'That\u2019s one attack, told six ways. You listen well.', 'I\u2019ve had the lock on the Inbox released. Go and find the message that started this.'),
+        ...say('chief', 'That\u2019s one attack, told six ways. You listen well.', 'Keep all of it in mind. Every one of those doors is a case, and you\u2019ve just met your witnesses.'),
       ],
     },
     {
@@ -56,11 +64,7 @@ export const NPC_SCRIPTS: Record<NpcId, Script> = {
       lines: say('chief', 'So they wrote to Pip as me, with one letter changed. I\u2019ve seen people twice Pip\u2019s age fall for less. Good work.', 'Pip\u2019s old door code is dead. And that key you\u2019re holding fits the Cipher Tower. Professor Quill is waiting, north-west, over the bridge.'),
     },
     {
-      when: (f) => f.has('ready'),
-      lines: say('chief', 'The Inbox is waiting, investigator. West, through Postbell Meadow. Trust nothing with a red stamp on it.'),
-    },
-    {
-      lines: say('chief', 'Six keepers, six locked doors. Come back when you\u2019ve heard them all.'),
+      lines: say('chief', 'The Inbox is open, investigator. West along the path, red roof, blue door. Trust nothing with a red stamp on it.'),
       topics: [
         { label: 'Remind me who to see', lines: say('chief', 'Pip to the west. Professor Quill past the bridge, north-west. Silka in the marsh, south-west.', 'Patch up at Relay Point, north-east. Wren in the amber grove, east. And BOLT, at the Vault behind Headquarters.') },
         { label: 'Any advice?', lines: say('chief', 'Look at what a thing is, not at what it says it is. That will get you through most of this job.') },
@@ -78,11 +82,11 @@ export const NPC_SCRIPTS: Record<NpcId, Script> = {
       ],
       topics: [
         { label: 'What did the address say?', lines: say('pip', 'It ended in cybermlne. With an L where the I should be. You\u2019d never spot it unless you were looking.') },
-        { label: 'Is the letter still inside?', lines: say('pip', 'Somewhere in the sorting room, with all the rest. The door sealed before I could pull it out.') },
+        { label: 'Is the letter still inside?', lines: say('pip', 'Somewhere in the sorting room, with all the rest. The Chief got the lock off this morning. The blue door\u2019s open, if you\u2019re ready to look.') },
       ],
     },
     { when: (f) => f.has('solved:inbox'), lines: say('pip', 'New door code. Nobody knows it but me. I haven\u2019t even told the door. Joke. I told the door.', 'If you ever want to go back over those messages, the sorting room\u2019s open.') },
-    { lines: say('pip', 'Names are easy to fake. Addresses are harder. I\u2019ve written that on my hand now.') },
+    { lines: say('pip', 'Names are easy to fake. Addresses are harder. I\u2019ve written that on my hand now.', 'The door\u2019s open. Go on in and I\u2019ll show you what I\u2019ve got.') },
   ],
   quill: [
     {
@@ -190,7 +194,7 @@ export const NPC_SCRIPTS: Record<NpcId, Script> = {
 export const OBJECT_SCRIPTS: Record<ObjectId, Script> = {
   crystal: [{ lines: say('note', 'The Heartstone. Every key on the island is sealed inside it. For a moment the light inside turns red, then steadies.') }],
   'sign-shore': [{ lines: say('note', 'WELCOME TO CYBERMINE ISLAND. North: Headquarters. Please report all suspicious messages, including this one if it moves.') }],
-  'sign-west': [{ lines: say('note', 'WEST: Postbell Meadow and the Inbox. NORTH-WEST, over the bridge: Cipherwood.') }],
+  'sign-west': [{ lines: say('note', 'WEST: Postbell Meadow and the Inbox, red roof, OPEN. NORTH-WEST, over the bridge: Cipherwood.') }],
   'sign-east': [{ lines: say('note', 'EAST: Amber Archive Grove. NORTH: Relay Point.') }],
   'sign-north': [{ lines: say('note', 'NORTH: Vault Crag. Authorised staff only. Someone has scratched out \u201cAuthorised\u201d.') }],
   'terminal-plaza': [{ lines: [...say('note', 'CYBERMINE TERMINAL 1. Last login: 02:47. The screen clears itself and types:'), ...say('cavein', 'you sent for a junior. how kind. i was getting bored.')] }],

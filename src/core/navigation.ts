@@ -15,7 +15,11 @@ export interface Nav {
   label: string;
 }
 
-export const buildingLabel = (id: BuildingId): string => (id === 'hq' ? 'Headquarters' : roomById(id).name);
+export function buildingLabel(id: BuildingId): string {
+  if (id === 'hq') return 'Headquarters';
+  const r = roomById(id);
+  return `Case ${r.number}: ${r.name}`;
+}
 export function placeOf(id: BuildingId): Place {
   const d = doorOf(id);
   return { x: d.x, y: d.y + 7, label: buildingLabel(id) };

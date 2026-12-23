@@ -45,6 +45,12 @@
 - Progress is a set of named flags (`briefed`, `met:pip`, `solved:inbox`). What the player should do next is always calculated from them, never stored.
 - Whoever has focus gets the keys: `worldHasFocus()` in the store is the only place that decides.
 
+## Getting into a building
+
+The first case is open from the start; each later one opens when the case before it is solved (`roomStatus`). Every door shows the case's introduction (`RoomDoor`), with a button to begin, or the reason it will not open. Players leave by the doormat or the pause menu.
+
+`tests/browser/journey.spec.ts` plays from the title screen with nothing saved. Keep it that way: room tests that start from a prepared save cannot notice a room nobody can reach.
+
 ## How a case is built
 
 Each case is a folder in `src/challenges` with no engine or interface imports:

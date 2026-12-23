@@ -1,5 +1,5 @@
 import { CAST } from '../content/dialogue.ts';
-import { ROOMS } from '../content/rooms.ts';
+import { ROOMS, roomById } from '../content/rooms.ts';
 import { BUILDINGS, NPCS, WORLD_H, WORLD_W, type BuildingId } from '../content/world.ts';
 import { buildingLabel } from '../core/navigation.ts';
 import { metFlag, objective, roomStatus } from '../core/progression.ts';
@@ -19,6 +19,7 @@ function beside(n: (typeof NPCS)[number]) {
 export function FieldMap() {
   const flags = useGame((s) => s.flags), at = useGame((s) => s.position), heading = useGame((s) => s.nav?.heading ?? 0), goal = useGame((s) => s.destination);
   const ref = useMenuKeys<HTMLElement>(), wanted = objective(flags).targets.flatMap((t) => ('npc' in t ? [t.npc] : []));
+  const wantedDoor = objective(flags).targets.flatMap((t) => ('building' in t ? [t.building] : []))[0];
   const status = (id: BuildingId) => (id === 'hq' ? null : roomStatus(id, flags));
   const pick = (id: BuildingId) => setDestination(goal === id ? null : id);
   const places = ['hq' as const, ...ROOMS.map((r) => r.id)];
@@ -30,7 +31,7 @@ export function FieldMap() {
         {places.map((id) => {
           const b = BUILDINGS.find((e) => e.id === id)!, st = status(id);
           return (
-            <button key={id} tabIndex={-1} className={`pin ${st ?? 'hq'} ${goal === id ? 'goal' : ''}`} style={spot(b.x, b.y - 26)} onClick={() => pick(id)} title={`Guide me to ${buildingLabel(id)}`} data-place={id}>
+            <button key={id} tabIndex={-1} className={`pin ${st ?? 'hq'} ${wantedDoor === id ? 'next' : ''} ${goal === id ? 'goal' : ''}`} style={spot(b.x, b.y - 26)} onClick={() => pick(id)} title={`Guide me to ${buildingLabel(id)}`} data-place={id}>
               <img src={asset(`ui/map-${id}.png`)} alt="" />
               {st && <i className={`state ${st}`} />}
               {goal === id && <img className="flag" src={asset('ui/flag.png')} alt="" />}
@@ -44,7 +45,7 @@ export function FieldMap() {
         <h2>Field map</h2>
         <ul className="places" aria-label="Destinations">
           <li><button data-first={goal === null || undefined} aria-pressed={goal === null} onClick={() => setDestination(null)}>Follow the mission</button></li>
-          {places.map((id) => { const st = status(id); return <li key={id}><button data-first={goal === id || undefined} aria-pressed={goal === id} onClick={() => pick(id)}>{buildingLabel(id)}{st && <small className={st}>{STATUS[st]}</small>}</button></li>; })}
+          {places.map((id) => { const st = status(id); return <li key={id}><button data-first={goal === id || undefined} aria-pressed={goal === id} onClick={() => pick(id)}>{id === 'hq' ? buildingLabel(id) : `${roomById(id).number} ${roomById(id).name}`}{st && <small className={st}>{STATUS[st]}</small>}</button></li>; })}
         </ul>
         <ul className="legend" aria-label="Legend">
           <li><img src={asset('ui/you.png')} alt="" />You</li>

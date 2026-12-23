@@ -54,6 +54,13 @@ function terminal(f: number): Canvas {
   if (f) c.rect(18, 14, 2, 2, P.amber[3]); c.rect(18, 19, 3, 2, f ? P.breach[2] : P.breach[3]); return c.outline();
 }
 function sign(): Canvas { const c = new Canvas(26, 28); c.rect(11, 12, 4, 15, P.wood[2]); c.rect(14, 12, 1, 15, P.wood[1]); c.rect(2, 3, 22, 13, P.wood[3]); c.rect(2, 3, 22, 1, P.wood[4]); c.rect(2, 14, 22, 2, P.wood[1]); c.rect(5, 7, 13, 1, P.wood[0]); c.rect(5, 10, 9, 1, P.wood[0]); c.poly([[18, 6], [22, 9], [18, 12]], P.crystal[1]); return c.outline(); }
+/** The board outside a building whose case is open: an envelope and its case number. */
+function caseSign(): Canvas {
+  const c = new Canvas(42, 42), T: Record<string, string[]> = { C: ['###', '#..', '#..', '#..', '###'], A: ['###', '#.#', '###', '#.#', '#.#'], S: ['###', '#..', '###', '..#', '###'], E: ['###', '#..', '##.', '#..', '###'], 0: ['###', '#.#', '#.#', '#.#', '###'], 1: ['.#.', '##.', '.#.', '.#.', '###'] };
+  c.rect(8, 28, 4, 13, P.wood[2]); c.rect(30, 28, 4, 13, P.wood[2]); c.rect(2, 3, 38, 27, P.wood[3]); c.rect(2, 3, 38, 1, P.wood[4]); c.rect(2, 28, 38, 2, P.wood[1]); c.rect(4, 6, 34, 21, P.cream[3]);
+  [...'CASE 01'].forEach((ch, i) => T[ch]?.forEach((r, j) => [...r].forEach((b, k) => { if (b === '#') c.px(8 + i * 4 + k - (i > 4 ? 1 : 0), 8 + j, P.night[1]); })));
+  envelope(c, 14, 15, 14, 10); return c.outline();
+}
 function lamp(): Canvas { const c = new Canvas(16, 42); c.rect(7, 13, 2, 27, P.night[2]); c.rect(5, 38, 6, 3, P.night[2]); c.rect(4, 3, 8, 11, P.night[1]); c.rect(5, 5, 6, 8, P.amber[3]); c.rect(6, 6, 2, 5, P.amber[4]); c.rect(3, 2, 10, 2, P.crystal[1]); return c.outline(); }
 function lantern(): Canvas { const c = new Canvas(16, 36); c.rect(7, 4, 2, 30, P.wood[1]); c.rect(7, 4, 7, 2, P.wood[2]); c.rect(9, 8, 6, 9, P.pink[2]); c.rect(9, 10, 6, 5, P.amber[3]); c.rect(10, 11, 2, 3, P.amber[4]); return c.outline(); }
 function bench(): Canvas { const c = new Canvas(34, 20); c.rect(3, 3, 28, 4, P.wood[3]); c.rect(3, 9, 28, 5, P.wood[2]); c.rect(3, 9, 28, 1, P.wood[4]); c.rect(5, 14, 3, 5, P.night[2]); c.rect(26, 14, 3, 5, P.night[2]); c.rect(5, 6, 2, 4, P.night[2]); c.rect(27, 6, 2, 4, P.night[2]); return c.outline(); }
@@ -97,7 +104,7 @@ export function props(): Record<string, Canvas> {
     'tree-meadow-0': leafy(P.grass, 3), 'tree-meadow-1': leafy(P.grass, 21, P.red[2]), 'tree-cipher-0': pine(P.deepwood), 'tree-cipher-1': leafy(P.purple, 9),
     'tree-silk-0': willow(), 'tree-silk-1': leafy(P.jade, 14), 'tree-relay-0': pine(P.cool), 'tree-amber-0': leafy(P.gold, 31), 'tree-amber-1': leafy(P.red, 40), 'tree-amber-2': leafy(P.gold, 52, P.red[1]),
     'bush-green': bush(P.grass), 'bush-berry': bush(P.grass, P.red[2]), 'bush-gold': bush(P.gold), 'bush-teal': bush(P.deepwood, P.purple[4]), 'bush-jade': bush(P.jade, P.pink[3]),
-    'rock-0': rock(P.stone, 3), 'rock-1': rock(P.slate, 8), sign: sign(), lamp: lamp(), lantern: lantern(), bench: bench(), mailbox: mailbox(), runestone: runestone(), loom: loom(), crates: crates(), cart: cart(), cluster: cluster(), spool: spool(), boat: boat(),
+    'rock-0': rock(P.stone, 3), 'rock-1': rock(P.slate, 8), sign: sign(), 'case-sign': caseSign(), lamp: lamp(), lantern: lantern(), bench: bench(), mailbox: mailbox(), runestone: runestone(), loom: loom(), crates: crates(), cart: cart(), cluster: cluster(), spool: spool(), boat: boat(),
     'shadow-s': shadow(18, 8), 'shadow-m': shadow(34, 12), spark: spark(), glow: glow(), petal: petal(), cloud: cloud(),
   };
   const fl = { red: P.red, pink: P.pink, amber: P.amber, blue: P.blue, purple: P.purple };

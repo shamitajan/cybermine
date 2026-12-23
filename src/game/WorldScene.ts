@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import world from '../generated/world.json' with { type: 'json' };
 import { CAST, DOOR_LINES } from '../content/dialogue.ts';
-import { ROOMS } from '../content/rooms.ts';
+import { ROOMS, roomById } from '../content/rooms.ts';
 import { BUILDINGS, CELL, DECOR, NPCS, OBJECTS, PLAYER_START, WORLD_H, WORLD_W, biomeAt, type BuildingId, type RoomId } from '../content/world.ts';
 import { emit, on } from '../core/events.ts';
 import { buildingLabel, guideTo, placeOf, sector } from '../core/navigation.ts';
@@ -133,9 +133,9 @@ export class WorldScene extends Phaser.Scene {
     for (const b of BUILDINGS) {
       const status = () => (b.id === 'hq' ? 'locked' : roomStatus(b.id, getState().flags));
       targets.push({
-        x: b.x, y: b.y + 4, reach: 20, top: b.id === 'vault' ? 34 : 60, mark: 'look',
+        x: b.x, y: b.y + 4, reach: 26, top: b.id === 'vault' ? 34 : 60, mark: 'look',
         hint: () => `door-${status()}`,
-        prompt: () => ({ verb: status() === 'locked' ? 'Try the door:' : status() === 'solved' ? 'Revisit' : 'Enter', label: buildingLabel(b.id) }), use: () => this.knock(b.id),
+        prompt: () => ({ verb: status() === 'locked' ? 'Try the door:' : status() === 'solved' ? 'Go back into' : 'Enter', label: buildingLabel(b.id) }), use: () => this.knock(b.id),
       });
     }
   }
@@ -223,7 +223,7 @@ export class WorldScene extends Phaser.Scene {
     this.goalFlag.setVisible(focus && !!doors[0]);
     if (doors[0]) { const p = placeOf(doors[0]); this.goalFlag.setPosition(p.x + 22, p.y - (doors[0] === 'vault' ? 24 : 48) - bob); }
 
-    const show = focus && destination !== null && !!nav && nav.bearing !== null && nav.paces * 16 > ARRIVED;
+    const show = focus && !!nav && nav.bearing !== null && nav.paces * 16 > ARRIVED;
     this.guide.setVisible(show);
     if (show) { const a = (nav.bearing! * Math.PI) / 8, r = 27 + bob; this.guide.setFrame(`guide-${nav.bearing}`).setPosition(Math.round(player.x + Math.sin(a) * r), Math.round(player.y - 14 - Math.cos(a) * r)); }
   }
@@ -243,14 +243,14 @@ export class WorldScene extends Phaser.Scene {
 
   private knock(id: BuildingId): void {
     if (id === 'hq') { emit('sound', 'locked'); converse([{ lines: [{ who: 'note', text: DOOR_LINES.hq }] }]); return; }
-    const locked = roomStatus(id, getState().flags) === 'locked';
-    emit('sound', locked ? 'locked' : 'open');
-    if (locked) this.cameras.main.shake(140, 0.0025);
+    const opens = roomStatus(id, getState().flags) !== 'locked' && roomById(id).built;
+    emit('sound', opens ? 'open' : 'locked');
+    if (!opens) this.cameras.main.shake(140, 0.0025);
     setState({ room: id, prompt: null });
   }
   /** The island sleeps, exactly as it was, while the player is in a building. */
   private goInside(id: RoomId): void {
-    setState({ room: null, busy: true });
+    setState({ room: null, prompt: null, busy: true });
     persist();
     const cam = this.cameras.main;
     cam.fadeOut(260, 21, 19, 43);

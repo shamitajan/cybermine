@@ -34,14 +34,19 @@ test('every resident and object has something to say in every state', () => {
 test('every speaker is in the cast', () => {
   for (const c of [...Object.values(NPC_SCRIPTS), ...Object.values(OBJECT_SCRIPTS)].flat()) for (const l of [...c.lines, ...(c.topics ?? []).flatMap((t) => t.lines)]) assert.ok(CAST[l.who], l.who);
 });
-test('the opening mission runs from briefing to the first open door', () => {
+test('the first case is open from the very start, and the briefing leads straight to it', () => {
   assert.equal(objective(flags()).title, 'Report for duty');
-  assert.equal(roomStatus('inbox', flags('briefed')), 'locked');
-  const met = ROOMS.map((r) => metFlag(r.keeper));
-  assert.match(objective(flags('briefed', ...met.slice(0, 2))).detail, /2 of 6/);
-  assert.equal(objective(flags('briefed', ...met)).title, 'Report back');
-  assert.equal(begin(NPC_SCRIPTS.chief, flags('briefed', ...met))!.pending[0], 'ready');
-  assert.equal(roomStatus('inbox', flags('ready')), 'open');
+  assert.equal(roomStatus('inbox', flags()), 'open');
+  assert.equal(begin(NPC_SCRIPTS.chief, flags())!.pending[0], 'briefed');
+  const o = objective(flags('briefed'));
+  assert.equal(o.title, 'Case 01: The Inbox');
+  assert.deepEqual(o.targets, [{ building: 'inbox' }]);
+  assert.equal(roomStatus('cipher', flags('briefed', 'ready')), 'locked');
+});
+test('someone who solves the first case before meeting the chief is still briefed', () => {
+  const c = begin(NPC_SCRIPTS.chief, flags(solvedFlag('inbox')))!;
+  assert.equal(c.pending[0], 'briefed');
+  assert.match(c.lines[0]!.text, /already/);
 });
 test('each solved room unlocks only the next', () => {
   const f = flags('ready', solvedFlag('inbox'));

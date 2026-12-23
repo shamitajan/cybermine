@@ -32,10 +32,11 @@ test('the chief briefs the player and the mission moves on', async ({ page }) =>
   await expect(page.locator('.dialogue')).toContainText('Chief Brandt');
   await finishTalking(page);
   expect((await read(page)).flags).toEqual(expect.arrayContaining(['briefed', 'met:chief']));
-  await expect(page.locator('.mission')).toContainText('0 of 6');
+  await expect(page.locator('.mission')).toContainText('Case 01: The Inbox');
+  await expect(page.locator('.mission')).toContainText('red roof');
 });
 
-for (const [name, x, y] of [['The Inbox', 300, 530], ['The Hidden Message', 262, 272], ['The Web Trap', 400, 782], ['The Network', 1016, 294], ['The Evidence Room', 1010, 594], ['The AI Vault', 640, 216]] as const) {
+for (const [name, x, y] of [['The Hidden Message', 262, 272], ['The Web Trap', 400, 782], ['The Network', 1016, 294], ['The Evidence Room', 1010, 594], ['The AI Vault', 640, 216]] as const) {
   test(`${name} has a sealed door`, async ({ page }) => {
     await resumeAt(page, x, y);
     await expect(page.locator('.prompt')).toContainText(name);
@@ -46,13 +47,13 @@ for (const [name, x, y] of [['The Inbox', 300, 530], ['The Hidden Message', 262,
   });
 }
 
-test('questioning all six keepers releases the first door, and progress survives a reload', async ({ page }) => {
+test('an older save that had questioned the keepers still works, and progress survives a reload', async ({ page }) => {
   const met = ['pip', 'quill', 'silka', 'patch', 'wren', 'bolt'].map((n) => `met:${n}`);
   await resumeAt(page, 690, 494, ['briefed', 'met:chief', ...met]);
-  await expect(page.locator('.mission')).toContainText('Report back');
+  await expect(page.locator('.mission')).toContainText('Case 01');
   await page.keyboard.press('e');
   await finishTalking(page);
-  await expect(page.locator('.mission')).toContainText('Case 01');
+  expect((await read(page)).flags).toContain('ready');
   await page.reload();
   await mode(page, 'title');
   await page.getByRole('button', { name: 'Continue investigation' }).click();

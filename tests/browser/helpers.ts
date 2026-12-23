@@ -68,15 +68,48 @@ export async function go(page: Page, ...points: [number, number][]) {
     }
   }
 }
+const KEYS = [['w'], ['w', 'd'], ['d'], ['s', 'd'], ['s'], ['s', 'a'], ['a'], ['w', 'a']];
+/** From the title screen with nothing saved, as someone playing for the first time. */
+export async function newPlayer(page: Page) {
+  await page.goto('/');
+  await mode(page, 'title');
+  await page.getByRole('button', { name: 'New investigation' }).click();
+  await mode(page, 'intro');
+  await page.keyboard.press('Escape');
+  await mode(page, 'play');
+}
+/** The compass has sixteen points and the keys only eight directions. Between two, a player presses both keys and slides along whatever is in the way. */
+const toward = (bearing: number) => (bearing % 4 === 0 ? bearing / 2 : Math.floor(bearing / 4) * 2 + 1);
+/** Walk the way the compass points, exactly as a player would, until the prompt offers what is being looked for. */
+export async function followCompass(page: Page, label: string) {
+  let held: string[] = [];
+  const hold = async (keys: string[]) => {
+    for (const k of held) if (!keys.includes(k)) await page.keyboard.up(k);
+    for (const k of keys) if (!held.includes(k)) await page.keyboard.down(k);
+    held = keys;
+  };
+  await page.keyboard.down('Shift');
+  await expect.poll(async () => {
+    const { prompt, nav } = await read(page), there = prompt?.label.includes(label) ?? false;
+    await hold(there || nav?.bearing == null ? [] : KEYS[toward(nav.bearing)]!);
+    return there;
+  }, { timeout: 75_000, intervals: [50] }).toBe(true);
+  await page.keyboard.up('Shift');
+  await expect(page.locator('.prompt')).toContainText(label);
+}
 /** Use whatever is in front of the player, once they can reach it. */
 export async function use(page: Page, label: string) {
   await expect(page.locator('.prompt')).toContainText(label);
   await page.keyboard.press('e');
 }
-export async function goInside(page: Page, room: string) {
-  await expect(page.locator('.prompt')).toContainText(roomById(room as RoomId).name);
-  await page.keyboard.press('e');
-  await page.getByRole('button', { name: /Go inside|Go back in/ }).click();
+/** Through the door and its introduction, by keyboard alone. The way in is always the first thing selected. */
+export async function goInside(page: Page, room: string, key = 'e') {
+  const name = roomById(room as RoomId).name, intro = page.getByRole('dialog', { name });
+  await expect(page.locator('.prompt')).toContainText(name);
+  await page.keyboard.press(key);
+  await expect(intro).toBeVisible();
+  await expect(intro.getByRole('button', { name: /investigation|Go back inside/ })).toBeFocused();
+  await page.keyboard.press(key);
   await expect.poll(async () => (await read(page)).place, { timeout: 20_000 }).toBe(room);
   await expect.poll(async () => (await read(page)).spot, { timeout: 20_000 }).not.toBeNull();
 }

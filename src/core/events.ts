@@ -10,8 +10,10 @@ export interface Events {
   'game:new': undefined;
   'game:continue': undefined;
   'game:title': undefined;
-  /** The player chose to go inside a case building. */
+  /** The player began, or went back to, the case behind the door they are at. */
   'room:enter': RoomId;
+  /** The player asked to leave a building from the pause menu. */
+  'room:exit': undefined;
   /** The player has walked back out. */
   'room:left': undefined;
   'intro:next': undefined;

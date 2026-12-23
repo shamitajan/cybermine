@@ -14,6 +14,7 @@ function Menu({ onRestart }: { onRestart: () => void }) {
     <section className="menu panel" role="dialog" aria-label="Paused" ref={ref}>
       <h2>Paused</h2>
       <button onClick={() => setState({ overlay: null })}>{inside ? 'Back to the case' : 'Back to the island'}</button>
+      {inside && <button onClick={() => { setState({ overlay: null }); emit('room:exit'); }}>Leave the building</button>}
       <button onClick={() => setState({ overlay: 'map' })}>Field map</button>
       <button onClick={() => setState({ overlay: 'casefile' })}>Case file</button>
       <button onClick={() => setMuted(!muted)}>Sound: {muted ? 'off' : 'on'}</button>

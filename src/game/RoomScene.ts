@@ -41,7 +41,7 @@ export class RoomScene extends Phaser.Scene {
     this.scale.on('resize', fit);
     cam.fadeIn(FADE, 21, 19, 43);
 
-    const off = [on('world:interact', () => this.explorer.current?.use()), subscribe(changing)];
+    const off = [on('room:exit', () => this.leave()), on('world:interact', () => this.explorer.current?.use()), subscribe(changing)];
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { off.forEach((f) => f()); this.scale.off('resize', fit); });
     setState({ place: id, busy: false, area: null, nav: null });
     if (!getState().flags.has(arrivedFlag(id))) converse(arrival, [arrivedFlag(id)]);
@@ -99,6 +99,7 @@ export class RoomScene extends Phaser.Scene {
     targets.push({ x: l.door.x, y: l.door.y, reach: 18, top: 34, mark: 'look', hint: () => 'door-open', prompt: () => ({ verb: 'Leave for', label: AREA_NAMES[roomById(id).area] }), use: () => this.leave() });
   }
   private leave(): void {
+    if (getState().busy) return;
     emit('sound', 'open');
     setState({ busy: true, prompt: null });
     const cam = this.cameras.main;

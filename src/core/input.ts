@@ -56,7 +56,7 @@ function down(e: KeyboardEvent): void {
   if (e.repeat) { if (e.code === 'Space') e.preventDefault(); return; }
   if (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter') {
     // Let a focused menu button handle its own Enter and Space.
-    if (onButton && e.code !== 'KeyE' && !getState().dialogue) return;
+    if (onButton && e.code !== 'KeyE' && !getState().dialogue && !worldHasFocus()) return;
     e.preventDefault();
     action();
   } else if (e.code === 'Escape') escape();

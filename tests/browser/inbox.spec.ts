@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { ACTIONS, MAILS } from '../../src/challenges/inbox/mail.ts';
 import { AREA_NAMES } from '../../src/content/world.ts';
-import { finishTalking, go, goInside, mode, read, resumeAt, test, use } from './helpers.ts';
+import { finishTalking, followCompass, go, goInside, mode, newPlayer, read, resumeAt, test, use } from './helpers.ts';
 
 const READY = ['briefed', 'ready', 'met:chief', 'met:pip', 'met:quill', 'met:silka', 'met:patch', 'met:wren', 'met:bolt'];
 const DOOR = [300, 530] as const;
@@ -18,8 +18,13 @@ async function solveMail(page: Page, id: string) {
   await expect(page.locator('.outcome')).toBeVisible();
 }
 
-test('Case 01 plays from the door to the key, and opens Case 02', async ({ page }) => {
-  await resumeAt(page, ...DOOR, READY);
+test('Case 01 plays from a new game to the key, and opens Case 02', async ({ page }) => {
+  test.setTimeout(240_000);
+  await newPlayer(page);
+  await followCompass(page, 'Chief Brandt');
+  await page.keyboard.press('e');
+  await finishTalking(page);
+  await followCompass(page, 'Case 01: The Inbox');
   const outside = (await read(page)).position;
   await goInside(page, 'inbox');
   await expect(page.locator('.dialogue')).toBeVisible();
