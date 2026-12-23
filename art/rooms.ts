@@ -73,6 +73,92 @@ export function cipherRoom(l: RoomLayout): Canvas {
   exit(c, l, P.purple); shadowUnder(c, l); return c;
 }
 
+/** Spokes and rings of silver thread. `cut` lists the spokes that hang loose. */
+function silk(c: Canvas, cx: number, cy: number, ends: [number, number][], rings: number[], cut: number[], k: string): void {
+  const n = ends.length, sag = (i: number, r: number): [[number, number], [number, number], [number, number]] => { const [ax, ay] = ends[i]!, [bx, by] = ends[(i + 1) % n]!; return [[cx + ax * r, cy + ay * r], [cx + ((ax + bx) / 2) * r * 0.86, cy + ((ay + by) / 2) * r * 0.86], [cx + bx * r, cy + by * r]]; };
+  ends.forEach(([x, y], i) => {
+    if (!cut.includes(i)) c.line(cx, cy, cx + x, cy + y, k);
+    for (const r of rings) { if (cut.includes(i) || cut.includes((i + 1) % n)) continue; const [a, m, b] = sag(i, r); c.line(...a, ...m, k); c.line(...m, ...b, k); }
+  });
+}
+export function webRoom(l: RoomLayout): Canvas {
+  const H = 70, c = shell(l, H, P.jade), f = l.floor, top = f.y - H, cx = l.door.x, cy = f.y + 66;
+  // Woven rugs over warm boards
+  for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) {
+    const X = f.x + x, Y = f.y + y, r = Math.hypot((X - cx) / 1.75, Y - cy), a = Math.atan2(Y - cy, (X - cx) / 1.75), row = Math.floor(y / 8), h = hash(Math.floor((x + row * 31) / 46), row, 9);
+    let k: string = y % 8 === 7 || (x + row * 31) % 46 === 0 ? P.brick[1] : h > 0.6 ? P.brick[4] : h > 0.3 ? P.brick[3] : P.wood[3];
+    if (r < 60) { const petal = Math.abs(Math.sin(a * 6)) * 6; k = r > 58 ? P.jade[0] : r > 54 ? P.amber[3] : r > 50 ? P.jade[1] : r > 38 + petal ? P.jade[2] : r > 35 + petal ? P.cream[3] : r > 20 ? P.pink[(X + Y) % 6 === 0 ? 1 : 2] : r > 18 ? P.amber[3] : P.pink[1]; if ((X * 3 + Y) % 7 === 0 && r < 58) k = r > 38 + petal ? P.jade[1] : k; }
+    c.px(X, Y, k);
+  }
+  // Striped canvas walls, folding as they turn away
+  for (let x = 0; x < f.w; x++) {
+    const a = Math.asin((x - f.w / 2) / (f.w / 2 + 2)) * 9 + 20, fold = a % 1, s = Math.floor(a) % 2 ? P.pink : P.cream, e = Math.abs(x - f.w / 2) / (f.w / 2);
+    for (let y = 0; y < H; y++) { let v = fold > 0.86 ? 1 : fold > 0.66 ? 2 : 3; if (e > 0.8) v--; if (y < 14) v--; c.px(f.x + x, top + y, s[Math.max(0, v) as 0]); }
+  }
+  // Scalloped valance, skirting and rope
+  for (let x = 0; x < f.w; x++) { const d = Math.abs(x % 16 - 7.5); c.rect(f.x + x, top, 1, 11 - d * 0.8, P.jade[d > 6 ? 0 : x % 32 < 16 ? 2 : 1]); c.px(f.x + x, top + 11 - Math.floor(d * 0.8), P.amber[3]); }
+  c.rect(f.x, top, f.w, 2, P.jade[3]); c.rect(f.x, f.y - 6, f.w, 6, P.wood[1]); c.rect(f.x, f.y - 6, f.w, 1, P.amber[2]); c.rect(f.x, f.y, f.w, 4, INK, 70);
+  // Dark drape behind the web, tied back with gold
+  c.rect(114, top + 9, 108, H - 15, INK); c.rect(115, top + 9, 106, H - 16, P.purple[0]);
+  for (let x = 0; x < 106; x += 7) c.rect(115 + x, top + 9, 2, H - 16, P.night[1]);
+  for (const s of [-1, 1]) for (let y = 0; y < H - 16; y++) { const w = Math.round(15 - Math.sin((y / (H - 16)) * Math.PI) * 8); for (let i = 0; i < w; i++) c.px(168 + s * (53 - i), top + 9 + y, P.purple[i % 4 === 3 ? 1 : i % 4 === 0 ? 3 : 2]); }
+  for (const x of [115, 213]) c.rect(x, top + 34, 8, 3, P.amber[3]);
+  // Strings of paper lanterns
+  for (const [x0, x1] of [[18, 112], [224, 318]] as const) for (let i = 0; i <= 47; i++) { const x = x0 + ((x1 - x0) * i) / 47, y = top + 14 + Math.sin((i / 47) * Math.PI) * 8; c.rect(x, y, 2, 1, INK); if (i % 12 === 6) { const r = [P.amber, P.breach, P.crystal, P.amber][Math.floor(i / 12)]!; c.ellipse(x, y + 5, 3, 4, INK); c.ellipse(x, y + 5, 2, 3, r === P.breach ? P.pink[2] : r[3]); c.px(x - 1, y + 4, P.white); } }
+  // Playbills
+  for (const [x, r] of [[66, P.blue], [280, P.red]] as const) { c.rect(x, top + 32, 18, 24, INK); c.rect(x + 1, top + 33, 16, 22, P.white); c.rect(x + 3, top + 35, 12, 9, r[2]); c.ellipse(x + 8.5, top + 40, 3, 3, r[4]); for (let i = 0; i < 3; i++) c.rect(x + 3, top + 47 + i * 2, 12 - i * 3, 1, P.stone[1]); }
+  // Snapped thread ends across the floor, still glowing
+  for (const [x, y, n] of [[136, f.y + 12, 22], [196, f.y + 16, 18], [214, f.y + 8, 14]] as const) for (let i = 0; i < n; i++) c.px(x + i, y + Math.sin(i / 3) * 2, i > n - 4 ? P.breach[3] : P.white);
+  exit(c, l, P.jade); shadowUnder(c, l); return c;
+}
+
+/** The site itself, as a web: one bright, loose gap for every page still cut. */
+function greatweb(mended: number): Canvas {
+  const c = new Canvas(104, 66), cx = 52, cy = 32, ends: [number, number][] = [[-46, -8], [-34, -28], [-12, -30], [12, -30], [34, -28], [46, -8], [40, 18], [15, 31], [-15, 31], [-40, 18]], cut = [1, 5, 8].slice(mended);
+  silk(c, cx, cy, ends, [0.28, 0.5, 0.72, 0.94], cut, P.stone[4]);
+  for (const i of [1, 5, 8]) {
+    const [x, y] = ends[i]!, a = Math.atan2(y, x);
+    if (!cut.includes(i)) { for (const r of [0.28, 0.5, 0.72, 0.94]) c.rect(cx + x * r - 1, cy + y * r - 1, 2, 2, P.crystal[3]); continue; }
+    for (let k = 0; k < 14; k++) { c.px(cx + Math.cos(a) * (8 + k * 0.7) + Math.sin(k) * 1.2, cy + Math.sin(a) * (8 + k * 0.4) + k * 0.7, P.stone[4]); c.px(cx + x * (1 - k * 0.02) + Math.sin(k), cy + y + k * 0.8, P.stone[4]); }
+    for (const [ex, ey] of [[cx + Math.cos(a) * 18, cy + Math.sin(a) * 13 + 10], [cx + x * 0.74, cy + y + 11]] as const) { c.rect(ex - 1, ey - 1, 3, 3, P.breach[2]); c.px(ex, ey, P.breach[4]); }
+  }
+  // The brass spider
+  const eye = mended === 3 ? P.crystal[3] : P.breach[3];
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const kx = cx + s * (9 + i), ky = cy - 9 + i * 5; c.line(cx + s * 4, cy - 1 + i, kx, ky, P.amber[1]); c.line(kx, ky, kx + s * 4, ky + 5, P.amber[1]); }
+  c.ellipse(cx, cy + 5, 6, 6, INK); c.ellipse(cx, cy + 5, 5, 5, P.amber[2]); c.ellipse(cx - 1, cy + 4, 3, 3, P.amber[3]); c.rect(cx - 3, cy + 7, 7, 1, P.amber[1]);
+  c.ellipse(cx, cy - 2, 5, 4, INK); c.ellipse(cx, cy - 2, 4, 3, P.amber[3]); c.rect(cx - 3, cy - 3, 2, 2, eye); c.rect(cx + 2, cy - 3, 2, 2, eye); return c;
+}
+function bookdesk(f: number): Canvas {
+  const c = new Canvas(74, 56);
+  c.rect(4, 28, 66, 6, P.wood[4]); c.rect(4, 28, 66, 1, P.cream[3]); c.rect(6, 34, 62, 20, P.jade[1]); for (let i = 0; i < 6; i++) c.poly([[6 + i * 10.4, 34], [16 + i * 10.4, 34], [11 + i * 10.4, 43]], i % 2 ? P.cream[2] : P.pink[2]); c.rect(6, 51, 62, 3, P.jade[0]);
+  c.rect(18, 3, 38, 24, P.pink[1]); c.rect(18, 3, 38, 2, P.pink[3]); c.rect(21, 7, 32, 17, P.night[0]); c.rect(22, 8, 30, 3, P.pink[2]);
+  c.rect(24, 13, 14, 1, P.crystal[3]); c.rect(24, 16, 22, 3, P.white); c.rect(25, 17, f ? 10 : 7, 1, P.breach[1]); c.rect(24, 21, 9, 2, P.jade[3]); if (f) c.rect(48, 16, 1, 3, P.crystal[3]);
+  c.rect(24, 27, 26, 3, P.stone[3]); c.rect(25, 28, 24, 1, P.stone[1]);
+  c.ellipse(63, 25, 4, 3, P.amber[2]); c.rect(62, 20, 2, 2, P.amber[4]); c.rect(59, 27, 9, 1, P.wood[1]); c.rect(7, 24, 9, 4, P.white); c.rect(8, 25, 7, 1, P.stone[1]); return c.outline();
+}
+function mendloom(f: number): Canvas {
+  const c = new Canvas(68, 66);
+  c.rect(5, 5, 5, 58, P.wood[2]); c.rect(58, 5, 5, 58, P.wood[2]); c.rect(5, 5, 1, 58, P.wood[4]); c.rect(58, 5, 1, 58, P.wood[4]); c.rect(3, 3, 62, 5, P.wood[3]); c.rect(3, 3, 62, 1, P.wood[4]);
+  for (let x = 12; x < 57; x += 2) c.rect(x, 8, 1, 42, x % 4 ? P.cream[3] : P.stone[4]);
+  for (let y = 0; y < 18; y++) for (let x = 11; x < 57; x++) c.px(x, 32 + y, y % 6 === 0 ? P.amber[3] : (Math.abs(x - 34) + y) % 12 < 6 ? P.pink[2] : P.jade[2]);
+  c.rect(10, 26 + f, 48, 3, P.wood[4]); c.rect(f ? 40 : 18, 29, 9, 3, P.amber[2]); c.rect(8, 50, 52, 5, P.wood[3]); c.rect(8, 50, 52, 1, P.wood[4]); c.rect(14, 57, 40, 3, P.wood[1]); return c.outline();
+}
+function threadreel(): Canvas {
+  const c = new Canvas(48, 58); c.rect(5, 4, 4, 50, P.wood[2]); c.rect(39, 4, 4, 50, P.wood[2]); c.rect(3, 50, 42, 5, P.wood[1]); c.rect(3, 50, 42, 1, P.wood[3]);
+  ([P.pink, P.crystal, P.amber] as const).forEach((r, i) => { const y = 7 + i * 14; c.rect(7, y + 4, 34, 2, P.wood[4]); c.rect(12, y, 3, 11, P.wood[3]); c.rect(33, y, 3, 11, P.wood[3]); for (let x = 15; x < 33; x++) c.rect(x, y + 1, 1, 9, r[x % 3 ? 2 : 1]); c.rect(15, y + 2, 18, 1, r[3]); });
+  c.line(33, 44, 41, 53, P.breach[2]); c.line(33, 45, 40, 54, P.breach[2]); return c.outline();
+}
+function patternbook(): Canvas { const c = new Canvas(34, 42); c.rect(14, 20, 6, 17, P.wood[2]); c.rect(9, 36, 16, 3, P.wood[1]); c.poly([[3, 15], [30, 15], [27, 22], [6, 22]], P.jade[1]); c.rect(4, 6, 13, 13, P.white); c.rect(17, 6, 13, 13, P.cream[3]); c.rect(16, 6, 1, 13, P.stone[2]); for (let i = 0; i < 4; i++) { c.line(6, 8 + i * 3, 14, 8 + ((i + 1) % 4) * 3, P.pink[1]); c.rect(19, 8 + i * 3, 9 - (i % 2) * 3, 1, P.stone[1]); } c.rect(26, 4, 2, 9, P.breach[2]); return c.outline(); }
+function passrack(): Canvas { const c = new Canvas(56, 38); c.rect(2, 2, 52, 34, P.wood[2]); c.rect(2, 2, 52, 2, P.wood[4]); c.rect(4, 5, 48, 29, P.jade[0]); [P.pink, P.grass, P.jade, P.jade, P.water].forEach((r, i) => { const x = 7 + (i % 3) * 15, y = 7 + Math.floor(i / 3) * 14; c.rect(x + 4, y - 1, 3, 2, P.amber[3]); c.rect(x, y, 12, 11, P.white); c.rect(x + 1, y + 1, 5, 6, r[2]); c.rect(x + 7, y + 2, 4, 1, P.stone[1]); c.rect(x + 7, y + 4, 3, 1, P.stone[1]); c.rect(x + 1, y + 8, 10, 2, i === 1 || i === 3 ? P.breach[2] : P.crystal[2]); }); return c.outline(); }
+function costumes(): Canvas {
+  const c = new Canvas(46, 60); c.rect(4, 5, 2, 50, P.wood[2]); c.rect(40, 5, 2, 50, P.wood[2]); c.rect(3, 6, 40, 2, P.amber[2]); c.rect(2, 53, 6, 3, P.wood[1]); c.rect(38, 53, 6, 3, P.wood[1]);
+  ([[7, P.purple, 34], [15, P.red, 28], [23, P.blue, 36], [31, P.amber, 26]] as const).forEach(([x, r, h]) => { c.poly([[x + 1, 10], [x + 7, 10], [x + 9, 10 + h], [x - 1, 10 + h]], r[2]); c.line(x + 1, 12, x, 9 + h, r[3]); c.line(x + 6, 12, x + 8, 9 + h, r[1]); for (let i = 0; i < 5; i++) c.px(x + 2 + (i * 3) % 6, 15 + i * 5, r[4]); });
+  c.rect(13, 1, 12, 2, P.night[1]); c.rect(15, 0, 8, 2, P.night[1]); c.rect(9, 49, 28, 6, P.wood[2]); c.rect(9, 49, 28, 1, P.wood[4]); return c.outline();
+}
+function cushions(s: number): Canvas { const c = new Canvas(40, 30), a = s ? P.jade : P.purple, b = s ? P.amber : P.pink; for (const [x, y, r] of [[13, 20, a], [27, 21, b], [20, 11, s ? P.pink : P.crystal]] as const) { c.ellipse(x, y, 10, 6, r[1]); c.ellipse(x - 1, y - 1, 9, 5, r[2]); c.ellipse(x - 3, y - 3, 4, 1, r[4]); c.px(x, y, P.amber[3]); } return c.outline(); }
+function silklamp(): Canvas { const c = new Canvas(22, 46); c.rect(10, 20, 2, 22, P.wood[1]); c.rect(6, 41, 10, 3, P.wood[1]); c.ellipse(11, 12, 8, 9, P.amber[2]); c.ellipse(10, 11, 6, 8, P.amber[3]); c.ellipse(9, 10, 2, 5, P.amber[4]); for (const y of [7, 12, 17]) c.rect(4, y, 15, 1, P.amber[1]); c.rect(8, 1, 6, 3, P.breach[1]); c.rect(8, 20, 6, 2, P.breach[1]); return c.outline(); }
+function petal(): Canvas { const c = new Canvas(6, 5); c.ellipse(2.5, 2, 2, 1, P.pink[2]); c.px(1, 1, P.pink[4]); return c; }
+
 function mailstation(f: number): Canvas {
   const c = new Canvas(74, 60);
   c.rect(4, 36, 66, 10, P.wood[3]); c.rect(4, 36, 66, 2, P.wood[4]); c.rect(6, 46, 62, 12, P.wood[2]); c.rect(9, 48, 18, 8, P.wood[1]); c.rect(47, 48, 18, 8, P.wood[1]); c.rect(16, 51, 4, 2, P.amber[3]); c.rect(54, 51, 4, 2, P.amber[3]);
@@ -112,8 +198,8 @@ export function wordLock(): Canvas { const c = new Canvas(52, 30); c.rect(14, 2,
 export function canister(): Canvas { const c = new Canvas(28, 48); c.rect(5, 8, 18, 32, P.blue[3]); c.rect(7, 8, 3, 32, P.blue[4]); c.rect(19, 8, 4, 32, P.blue[2]); c.rect(3, 3, 22, 8, P.amber[2]); c.rect(3, 3, 22, 2, P.amber[4]); c.rect(3, 38, 22, 7, P.amber[2]); c.rect(3, 38, 22, 1, P.amber[4]); envelope(c, 7, 19, 14, 10); return c.outline(); }
 
 export function furniture(): Record<string, Canvas> {
-  const o: Record<string, Canvas> = { cabinet: cabinet(), noticeboard: noticeboard(), doorlog: doorlog(), 'letters-0': letters(1), 'letters-1': letters(7), letter: letter(), workbench: workbench(), bookcase: bookcase(), bust: bust(), starchart: starchart(), tallclock: tallclock(), telescope: telescope(), keychest: keychest(false), 'keychest-open': keychest(true) };
-  for (const f of [0, 1]) { o[`mailstation-${f}`] = mailstation(f); o[`candles-${f}`] = candles(f); }
-  for (const f of [0, 1, 2, 3]) { o[`conveyor-${f}`] = conveyor(f); o[`bigwheel-${f}`] = bigwheel(f); }
+  const o: Record<string, Canvas> = { cabinet: cabinet(), noticeboard: noticeboard(), doorlog: doorlog(), 'letters-0': letters(1), 'letters-1': letters(7), letter: letter(), workbench: workbench(), bookcase: bookcase(), bust: bust(), starchart: starchart(), tallclock: tallclock(), telescope: telescope(), keychest: keychest(false), 'keychest-open': keychest(true), threadreel: threadreel(), patternbook: patternbook(), passrack: passrack(), costumes: costumes(), silklamp: silklamp(), petal: petal() };
+  for (const f of [0, 1]) { o[`mailstation-${f}`] = mailstation(f); o[`candles-${f}`] = candles(f); o[`bookdesk-${f}`] = bookdesk(f); o[`mendloom-${f}`] = mendloom(f); o[`cushions-${f}`] = cushions(f); }
+  for (const f of [0, 1, 2, 3]) { o[`conveyor-${f}`] = conveyor(f); o[`bigwheel-${f}`] = bigwheel(f); o[`greatweb-${f}`] = greatweb(f); }
   return o;
 }

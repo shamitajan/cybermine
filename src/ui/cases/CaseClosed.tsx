@@ -14,7 +14,7 @@ export function CaseClosed({ id, result }: { id: RoomId; result: Result }) {
   useEffect(() => { emit('sound', 'solve'); }, []);
   const finish = () => {
     setState({ closing: null });
-    if (next) toast('mark-open.png', `Case ${next.number} unlocked`, `${next.name} is open in ${AREA_NAMES[next.area]}.`);
+    if (next) toast('mark-open.png', `Case ${next.number} unlocked`, next.built ? `${next.name} is open in ${AREA_NAMES[next.area]}.` : `${next.name} is still being built.`);
   };
   return (
     <div className="veil ending">

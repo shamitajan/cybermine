@@ -56,6 +56,10 @@ export const NPC_SCRIPTS: Record<NpcId, Script> = {
       ],
     },
     {
+      when: (f) => f.has('solved:web'),
+      lines: say('chief', 'So they walked into the Pavilion under Silka\u2019s name and booked themselves a private line. That\u2019s bold.', 'The line goes to Relay Point. Patch has been saying all along that something up there is phoning out. I should have listened sooner.'),
+    },
+    {
       when: (f) => f.has('solved:cipher'),
       lines: say('chief', 'CAVE-IN left its own access key lying about under two layers of tissue paper. Careless, or showing off.', 'Quill says the third lock has let go. That\u2019s Silka\u2019s pavilion, in the marsh. Her site has been letting the wrong people in.'),
     },
@@ -119,6 +123,7 @@ export const NPC_SCRIPTS: Record<NpcId, Script> = {
         { label: 'Who had the password?', lines: say('silka', 'Me. And, well. It was \u201cpavilion\u201d. I can hear you thinking about it.') },
       ],
     },
+    { when: (f) => f.has('solved:web'), lines: say('silka', 'She\u2019s stopped twitching. She reads every note right to the end now, brackets and all. It\u2019s rather sweet.', 'The practice copy is still running if you want to break something. Safely, I mean.') },
     { lines: say('silka', 'Every place a guest can type is a door. I\u2019ve been counting mine. There are a lot of doors.') },
   ],
   patch: [

@@ -6,7 +6,7 @@ The owner reviews and approves each phase before it begins.
 - [x] **Stage 2, navigation and systems:** interactive map, compass, destinations and walking directions, objective and entrance markers, score, achievements, case file, pause, saving and reset.
 - [x] **Stage 3, Case 01: The Inbox:** room entry, exit and revisiting; mail terminal, lens, evidence stamps, hints, incident report, ranks and ending.
 - [x] **Stage 4, Case 02: The Hidden Message:** a room of clues, a letter wheel for Caesar ciphers, a lamp machine for Base64, a message wrapped in both, and an access key to recover.
-- [ ] **Stage 5, Case 03: The Web Trap**
+- [x] **Stage 5, Case 03: The Web Trap:** a reel of requests to read, a practice site to repeat SQL injection, XSS and a weak login on, a loom that tests every mend on honest guests and intruders, and stolen passes to end.
 - [ ] **Stage 6, Case 04: The Network**
 - [ ] **Stage 7, Case 05: The Evidence Room**
 - [ ] **Stage 8, Case 06: The AI Vault**, the final boss

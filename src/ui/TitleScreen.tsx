@@ -19,7 +19,7 @@ export function TitleScreen() {
       {page === 'menu' && <MainMenu onControls={() => setPage('controls')} onRestart={() => setPage('confirm')} />}
       {page === 'controls' && <Sheet back={() => setPage('menu')}><Controls /></Sheet>}
       {page === 'confirm' && <Confirm back={() => setPage('menu')} />}
-      <p className="build">Cases {ROOMS.filter((r) => r.built).map((r) => r.number).join(' and ')} playable. Version {__BUILD__}</p>
+      <p className="build">Cases 01 to {ROOMS.filter((r) => r.built).at(-1)!.number} playable. Version {__BUILD__}</p>
     </div>
   );
 }

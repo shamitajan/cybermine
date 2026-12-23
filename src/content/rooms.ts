@@ -22,7 +22,7 @@ export const ROOMS: RoomInfo[] = [
     brief: 'The breach began with a letter. Somewhere in the sorting room is the message that opened the gate.' },
   { built: true, id: 'cipher', landmark: 'the stone tower', number: '02', name: 'The Hidden Message', topic: 'Cryptography', keeper: 'quill', area: 'cipherwood', skills: ['Caesar cipher', 'Base64', 'Keys'],
     brief: 'The tower wheel is spinning out letters nobody wrote. Read them and the attacker\u2019s key is yours.' },
-  { built: false, id: 'web', landmark: 'the silk pavilion', number: '03', name: 'The Web Trap', topic: 'Web security', keeper: 'silka', area: 'silkmarsh', skills: ['SQL injection', 'XSS', 'Weak logins'],
+  { built: true, id: 'web', landmark: 'the silk pavilion', number: '03', name: 'The Web Trap', topic: 'Web security', keeper: 'silka', area: 'silkmarsh', skills: ['SQL injection', 'XSS', 'Weak logins'],
     brief: 'The pavilion\u2019s site looks exactly as it should. Three of its threads are cut.' },
   { built: false, id: 'network', landmark: 'the big dish', number: '04', name: 'The Network', topic: 'Network security', keeper: 'patch', area: 'relay', skills: ['DNS', 'TCP', 'Traffic logs'],
     brief: 'One machine on this island has been calling out every sixty seconds, all night.' },

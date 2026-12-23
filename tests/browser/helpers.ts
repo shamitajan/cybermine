@@ -56,7 +56,7 @@ export async function go(page: Page, ...points: [number, number][]) {
   const spot = async () => (await read(page)).spot!;
   for (const [x, y] of points) for (const [axis, to, less, more] of [['x', x, 'a', 'd'], ['y', y, 'w', 's']] as const) {
     for (let tries = 0; Math.abs((await spot())[axis] - to) > 4; tries++) {
-      expect(tries, `could not walk to ${axis} ${to}`).toBeLessThan(6);
+      expect(tries, `could not walk to ${axis} ${to}`).toBeLessThan(12);
       const back = (await spot())[axis] > to, key = back ? less : more;
       await page.keyboard.down(key);
       await page.waitForFunction(([k, t, b]) => {

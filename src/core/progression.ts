@@ -25,6 +25,6 @@ export function objective(flags: Flags): Objective {
   if (!flags.has('briefed')) return { title: 'Report for duty', detail: 'Find Chief Brandt outside CYBERMINE Headquarters.', targets: [{ npc: 'chief' }] };
   const next = ROOMS.find((r) => !flags.has(solvedFlag(r.id)));
   if (!next) return { title: 'Island secured', detail: 'Every case is closed.', targets: [] };
-  if (!next.built) return { title: `Case ${next.number}: ${next.name}`, detail: 'The lock is released. This case opens in the next chapter of CYBERMINE.', targets: [{ building: next.id }] };
+  if (!next.built) return { title: `Case ${next.number}: ${next.name}`, detail: 'You have the key, but this case is still being built.', targets: [{ building: next.id }] };
   return { title: `Case ${next.number}: ${next.name}`, detail: `The door is open. Look for ${next.landmark} in ${AREA_NAMES[next.area]}.`, targets: [{ building: next.id }] };
 }
