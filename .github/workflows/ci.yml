@@ -4,6 +4,7 @@ on:
   pull_request:
   workflow_dispatch:
 permissions: { contents: read }
+concurrency: { group: 'check-${{ github.ref }}', cancel-in-progress: true }
 jobs:
   policy:
     name: Attribution policy
@@ -28,7 +29,11 @@ jobs:
   codespace:
     name: Codespaces container builds and runs the checks
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: npx --yes @devcontainers/cli up --workspace-folder .
+      # The attach step starts the dev server and never returns, so it is run separately below.
+      - run: npx --yes @devcontainers/cli up --workspace-folder . --skip-post-attach
       - run: npx --yes @devcontainers/cli exec --workspace-folder . npm run check
+      - name: The game is served inside the container
+        run: npx --yes @devcontainers/cli exec --workspace-folder . bash -c 'npm run dev & curl -sf --retry 20 --retry-delay 1 --retry-connrefused http://localhost:5173 | grep CYBERMINE'
