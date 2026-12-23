@@ -48,6 +48,8 @@ export class RoomScene extends Phaser.Scene {
   }
   override update(now: number, delta: number): void {
     this.explorer.update(now, Math.min(delta, 50), getState().mode === 'play');
+    const x = Math.round(this.explorer.player.x), y = Math.round(this.explorer.player.y), was = getState().spot;
+    if (was?.x !== x || was.y !== y) setState({ spot: { x, y } });
     this.frame();
   }
 

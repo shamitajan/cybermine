@@ -1,9 +1,10 @@
 import { expect, type Page } from '@playwright/test';
-import { AREA_NAMES } from '../../src/content/world.ts';
-import { finishTalking, goInside, read, resumeAt, test, use, walkToDoor } from './helpers.ts';
+import { finishTalking, go, goInside, read, resumeAt, test, use } from './helpers.ts';
 
 const READY = ['briefed', 'ready', 'solved:inbox', 'met:chief', 'met:pip', 'met:quill', 'met:silka', 'met:patch', 'met:wren', 'met:bolt'];
 const DOOR = [262, 272] as const;
+/** Standing places that keep clear of the furniture. */
+const AT = { hall: [160, 202], bench: [160, 172], chest: [70, 188], bust: [104, 112], wheel: [160, 114], telescope: [262, 190], clock: [274, 108], chart: [224, 102] } satisfies Record<string, [number, number]>;
 const dial = async (page: Page, name: string, to: number) => {
   const at = page.locator(`[data-dial="${name}"]`), more = page.getByRole('button', { name: `${name}: more` });
   while (Number(await at.textContent()) < to) await more.click();
@@ -19,18 +20,22 @@ test('Case 02: the tape is found, read on the letter wheel, and leads on', async
   await goInside(page, 'cipher');
   await expect(page.locator('.dialogue')).toBeVisible();
   await finishTalking(page);
-  // To the bench, along to the chest, up to the bust, then across to the wheel.
-  await use(page, 'w', 'the bench');
+  await go(page, AT.bench);
+  await use(page, 'the bench');
+  await expect(page.locator('.dialogue')).toContainText('nothing to read');
   await finishTalking(page);
-  await use(page, 'a', 'the locked chest');
+  await go(page, AT.hall, AT.chest);
+  await use(page, 'the locked chest');
   await finishTalking(page);
-  await use(page, 'w', 'the bust');
+  await go(page, [104, 188], AT.bust);
+  await use(page, 'the bust');
   await finishTalking(page);
-  await use(page, 'd', 'the cipher wheel');
+  await go(page, AT.wheel);
+  await use(page, 'the cipher wheel');
   await expect(page.locator('.dialogue')).toContainText('tape');
   await finishTalking(page);
-  await walkToDoor(page, 'd', AREA_NAMES.cipherwood);
-  await use(page, 'w', 'the bench');
+  await go(page, [104, 114], [104, 202], AT.hall, AT.bench);
+  await use(page, 'the bench');
 
   await lever(page);
   await expect(page.locator('.note')).toContainText('Moved back 0');
@@ -46,18 +51,19 @@ test('Case 02: the tape is found, read on the letter wheel, and leads on', async
 
 test('Case 02: the slip under the star chart is read on the lamp machine', async ({ page }) => {
   await enter(page, { read: ['tape', 'bust'], solved: 1 });
-  await use(page, 'w', 'the bench');
-  await page.keyboard.press('Escape');
-  await use(page, 'd', 'the telescope');
+  await go(page, AT.telescope);
+  await use(page, 'the telescope');
   await finishTalking(page);
-  await use(page, 'w', 'the tall clock');
+  await go(page, [242, 190], [242, 112], AT.clock);
+  await use(page, 'the tall clock');
   await expect(page.locator('.dialogue')).toContainText('stopped at exactly seven');
   await finishTalking(page);
-  await use(page, 'a', 'the star chart');
+  await go(page, AT.chart);
+  await use(page, 'the star chart');
   await finishTalking(page);
   expect(await page.evaluate(() => localStorage.getItem('cybermine.save'))).toContain('"slip"');
-  await walkToDoor(page, 'a', AREA_NAMES.cipherwood);
-  await use(page, 'w', 'the bench');
+  await go(page, [242, 102], [242, 202], AT.hall, AT.bench);
+  await use(page, 'the bench');
   await lever(page);
   await expect(page.locator('.note')).toContainText('can\u2019t read this');
   await page.getByRole('tab', { name: 'Lamp machine' }).click();
@@ -70,7 +76,8 @@ test('Case 02: the slip under the star chart is read on the lamp machine', async
 
 test('Case 02: both layers come off, and the access key opens the chest and Case 03', async ({ page }) => {
   await enter(page, { read: ['tape', 'bust', 'book', 'slip', 'chart', 'clock', 'card'], solved: 2 });
-  await use(page, 'w', 'the bench');
+  await go(page, AT.bench);
+  await use(page, 'the bench');
   await page.getByRole('tab', { name: 'Lamp machine' }).click();
   await dial(page, 'Lamps per sign', 6);
   await dial(page, 'Lamps per letter', 8);
@@ -81,7 +88,8 @@ test('Case 02: both layers come off, and the access key opens the chest and Case
   await lever(page);
   await expect(page.locator('.slip.read').last()).toContainText('THE KEY IS EMBER LANTERN');
   await page.keyboard.press('Escape');
-  await use(page, 'a', 'the locked chest');
+  await go(page, AT.hall, AT.chest);
+  await use(page, 'the locked chest');
 
   // Letters that are also shortcuts must reach the lock, not the game.
   const key = page.getByRole('textbox', { name: 'Access key' });

@@ -10,7 +10,7 @@ export const layout: RoomLayout = {
     { id: 'directory', sprite: 'cabinet', x: 44, y: 98, solidW: 36, solidH: 14, verb: 'Open', label: 'the staff directory', top: 44, reach: 28 },
     { id: 'notice', sprite: 'noticeboard', x: 268, y: 78, solidW: 0, solidH: 0, lift: 20, verb: 'Read', label: 'the notice board', top: 52, reach: 28 },
     { id: 'belt', sprite: 'conveyor-0', x: 74, y: 162, solidW: 88, solidH: 18, verb: 'Search', label: 'the sorting belt', top: 26, reach: 34 },
-    { id: 'logbook', sprite: 'doorlog', x: 296, y: 116, solidW: 24, solidH: 10, verb: 'Read', label: 'the door log', top: 32, reach: 26 },
+    { id: 'logbook', sprite: 'doorlog', x: 296, y: 116, solidW: 24, solidH: 10, verb: 'Read', label: 'the door log', top: 32, reach: 30 },
     { id: 'pile-a', sprite: 'letters-0', x: 288, y: 172, solidW: 30, solidH: 10 },
     { id: 'pile-b', sprite: 'letters-1', x: 256, y: 192, solidW: 26, solidH: 9 },
     { id: 'pile-c', sprite: 'letters-1', x: 98, y: 98, solidW: 24, solidH: 8 },

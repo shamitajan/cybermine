@@ -38,7 +38,10 @@ export interface GameState {
   results: Results;
   cases: Record<string, unknown>;
   destination: BuildingId | null;
+  /** Where the player stands on the island. Saved. */
   position: { x: number; y: number } | null;
+  /** Where the player stands inside a building. Not saved: they come back in by the door. */
+  spot: { x: number; y: number } | null;
   muted: boolean;
   /** Screen pixels per art pixel, so the interface matches the world. */
   scale: number;
@@ -46,7 +49,7 @@ export interface GameState {
 }
 
 const saved = loadSave();
-const QUIET = { overlay: null, dialogue: null, room: null, panel: null, closing: null, busy: false, prompt: null, nav: null, area: null } as const;
+const QUIET = { overlay: null, dialogue: null, room: null, panel: null, closing: null, busy: false, spot: null, prompt: null, nav: null, area: null } as const;
 let state: GameState = {
   mode: 'loading', place: 'island', ...QUIET, caption: null, toasts: [],
   flags: new Set(saved.flags), areas: new Set(saved.areas), achievements: new Set(saved.achievements), results: saved.results, cases: saved.cases,

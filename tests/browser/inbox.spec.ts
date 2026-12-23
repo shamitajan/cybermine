@@ -1,10 +1,11 @@
 import { expect, type Page } from '@playwright/test';
 import { ACTIONS, MAILS } from '../../src/challenges/inbox/mail.ts';
 import { AREA_NAMES } from '../../src/content/world.ts';
-import { finishTalking, goInside, mode, read, resumeAt, test, use, walkToDoor } from './helpers.ts';
+import { finishTalking, go, goInside, mode, read, resumeAt, test, use } from './helpers.ts';
 
 const READY = ['briefed', 'ready', 'met:chief', 'met:pip', 'met:quill', 'met:silka', 'met:patch', 'met:wren', 'met:bolt'];
 const DOOR = [300, 530] as const;
+const AT = { terminal: [168, 118], log: [274, 114], door: [168, 202] } satisfies Record<string, [number, number]>;
 
 async function solveMail(page: Page, id: string) {
   const m = MAILS.find((e) => e.id === id)!;
@@ -24,7 +25,8 @@ test('Case 01 plays from the door to the key, and opens Case 02', async ({ page 
   await expect(page.locator('.dialogue')).toBeVisible();
   await finishTalking(page);
   await expect(page.locator('.strip')).toContainText('Case 01');
-  await use(page, 'w', 'the mail terminal');
+  await go(page, AT.terminal);
+  await use(page, 'the mail terminal');
 
   // Guessing is refused, and a wrong stamp is explained and charged for.
   await page.locator('[data-mail=gate]').click();
@@ -41,11 +43,13 @@ test('Case 01 plays from the door to the key, and opens Case 02', async ({ page 
   await page.locator('.to-report').click();
   await expect(page.locator('.report')).toContainText('Not enough to go on');
   await page.keyboard.press('Escape');
-  await use(page, 'd', 'the door log');
+  await go(page, AT.log);
+  await use(page, 'the door log');
   await expect(page.getByRole('dialog', { name: /Door log/ })).toContainText('02:44');
   await page.keyboard.press('e');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await use(page, 'a', 'the mail terminal');
+  await go(page, AT.terminal);
+  await use(page, 'the mail terminal');
   await page.locator('.to-report').click();
   await page.locator('[data-suspect=gate]').click();
   for (const a of ACTIONS) if (a.right) await page.locator(`[data-action=${a.id}]`).click();
@@ -58,8 +62,8 @@ test('Case 01 plays from the door to the key, and opens Case 02', async ({ page 
   await expect(page.locator('.toasts')).toContainText('Case 02 unlocked');
   expect((await read(page)).flags).toContain('solved:inbox');
 
-  await walkToDoor(page, 'a', AREA_NAMES.meadow);
-  await page.keyboard.press('e');
+  await go(page, AT.door);
+  await use(page, AREA_NAMES.meadow);
   await expect.poll(async () => (await read(page)).place, { timeout: 20_000 }).toBe('island');
   await expect(page.locator('.mission')).toContainText('Case 02');
   const back = (await read(page)).position!;
@@ -69,7 +73,8 @@ test('Case 01 plays from the door to the key, and opens Case 02', async ({ page 
 test('work inside a case survives leaving, quitting and reloading', async ({ page }) => {
   await resumeAt(page, ...DOOR, [...READY, 'inside:inbox']);
   await goInside(page, 'inbox');
-  await use(page, 'w', 'the mail terminal');
+  await go(page, AT.terminal);
+  await use(page, 'the mail terminal');
   await solveMail(page, 'gate');
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
@@ -91,7 +96,8 @@ test('a solved case can be revisited, its evidence reread, and worked again with
   await expect(page.getByRole('dialog', { name: 'The Inbox' })).toContainText('Best result: Silver, 150 of 200');
   await page.keyboard.press('Escape');
   await goInside(page, 'inbox');
-  await use(page, 'w', 'the mail terminal');
+  await go(page, AT.terminal);
+  await use(page, 'the mail terminal');
   await page.locator('[data-mail=mailbox]').click();
   await page.locator('.letter [data-part=link]').click();
   await expect(page.locator('.lens')).toContainText('Missed');
