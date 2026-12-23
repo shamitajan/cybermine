@@ -1,0 +1,6 @@
+/** Every case that can be played. Adding one means adding a folder and a line here. */
+import type { RoomId } from '../content/world.ts';
+import { inbox } from './inbox/index.ts';
+import type { Challenge } from './types.ts';
+
+export const CHALLENGES: Partial<Record<RoomId, Challenge>> = { inbox };

@@ -33,7 +33,9 @@
 | Weather, light and wildlife | `src/game/ambience.ts` |
 | Audio | `src/audio/sound.ts` |
 | Interface | `src/ui/` |
-| Challenges (from Stage 3) | `src/challenges/<room>/`, one self-contained folder each |
+| Inside a building | `src/game/RoomScene.ts`, one scene for every case |
+| Cases | `src/challenges/<room>/`, one self-contained folder each, listed in `registry.ts` |
+| Case screens and the shared ending | `src/ui/cases/` |
 | Art pipeline | `art/` |
 
 ## Rules that keep it maintainable
@@ -42,6 +44,17 @@
 - `src/game` and `src/ui` never import each other.
 - Progress is a set of named flags (`briefed`, `met:pip`, `solved:inbox`). What the player should do next is always calculated from them, never stored.
 - Whoever has focus gets the keys: `worldHasFocus()` in the store is the only place that decides.
+
+## How a case is built
+
+Each case is a folder in `src/challenges` with no engine or interface imports:
+
+- `room.ts`: the room's size, furniture, light and helper. `art/rooms.ts` paints the same layout.
+- content, such as `mail.ts`: the evidence, with an explanation for every right and wrong reading of it.
+- `case.ts`: the rules, as pure functions from one small state to the next. The score is always worked out from that state. `restore` rebuilds it from a save and drops anything it does not recognise.
+- `index.ts`: ties them together as a `Challenge` (arrival, what each object does, the helper, the goal, the lessons).
+
+`RoomScene` plays any `Challenge`. The island scene sleeps while the player is inside and wakes exactly as it was. To add a case: write the folder, add it to `registry.ts`, add its screens to `src/ui/cases/CasePanel.tsx`, and set `built` in `rooms.ts`. A test then checks that everything in the new room can be reached.
 
 ## Saving
 

@@ -3,7 +3,8 @@ import world from '../generated/world.json' with { type: 'json' };
 import { BUILDINGS, CELL, DECOR, OBJECTS } from '../content/world.ts';
 import { CollisionMap, type Box } from './collision.ts';
 
-const footprint = (o: { x: number; y: number; solidW: number; solidH: number }): Box => ({ x: o.x - o.solidW / 2, y: o.y - o.solidH, w: o.solidW, h: o.solidH });
+/** The ground something takes up, given the middle of its base. */
+export const footprint = (o: { x: number; y: number; solidW: number; solidH: number }): Box => ({ x: o.x - o.solidW / 2, y: o.y - o.solidH, w: o.solidW, h: o.solidH });
 
 /** The feet of anyone who walks, relative to the point they stand on. */
 export const FEET = { w: 11, h: 6 };

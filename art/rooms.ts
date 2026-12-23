@@ -1,0 +1,118 @@
+/** Interiors: painted room shells and the furniture that stands in them. */
+import { Canvas, hash } from './canvas.ts';
+import { INK, P, type Ramp } from './palette.ts';
+import { crystalShape, envelope } from './buildings.ts';
+import type { RoomLayout } from '../src/challenges/types.ts';
+
+function shell(l: RoomLayout, wallH: number, trim: Ramp): Canvas {
+  const c = new Canvas(l.w, l.h), f = l.floor;
+  c.rect(f.x - 8, f.y - wallH - 8, f.w + 16, f.h + wallH + 16, INK);
+  c.rect(f.x - 7, f.y - wallH - 7, f.w + 14, f.h + wallH + 14, trim[1]); c.rect(f.x - 7, f.y - wallH - 7, f.w + 14, 2, trim[3]);
+  c.rect(f.x - 1, f.y - wallH - 1, f.w + 2, f.h + wallH + 2, INK);
+  return c;
+}
+/** The way out: a gap in the front wall with daylight and a mat. */
+function exit(c: Canvas, l: RoomLayout, r: Ramp): void {
+  const { x } = l.door, y = l.floor.y + l.floor.h;
+  c.rect(x - 16, y - 2, 32, 11, INK); c.rect(x - 14, y - 2, 28, 10, P.sand[4]); c.rect(x - 14, y + 4, 28, 4, P.white);
+  c.rect(x - 15, y - 13, 30, 11, r[1]); c.rect(x - 14, y - 12, 28, 9, r[2]); for (let i = 0; i < 28; i += 4) c.rect(x - 14 + i, y - 12, 1, 9, r[3]);
+}
+function shadowUnder(c: Canvas, l: RoomLayout): void {
+  for (const o of l.objects) if (o.solidW) for (let y = -4; y <= 3; y++) for (let x = -o.solidW / 2 - 3; x <= o.solidW / 2 + 4; x++) if ((x / (o.solidW / 2 + 4)) ** 2 + (y / 5) ** 2 <= 1) c.px(o.x + x, o.y + y, P.night[0], 70);
+}
+
+export function inboxRoom(l: RoomLayout): Canvas {
+  const H = 58, c = shell(l, H, P.wood), f = l.floor, top = f.y - H;
+  for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) {
+    const row = Math.floor(y / 9), o = (x + row * 23) % 52, h = hash(Math.floor((x + row * 23) / 52), row, 3);
+    c.px(f.x + x, f.y + y, y % 9 === 8 || o === 0 ? P.wood[2] : y % 9 === 0 ? P.wood[4] : h > 0.72 ? P.cream[1] : h > 0.36 ? P.wood[4] : P.sand[1]);
+  }
+  // A long blue rug from the door to the terminal
+  c.rect(144, f.y + 34, 48, 90, INK, 90); c.rect(145, f.y + 34, 46, 89, P.blue[1]); c.rect(148, f.y + 37, 40, 83, P.blue[2]); c.rect(151, f.y + 40, 34, 77, P.blue[1]); c.rect(153, f.y + 42, 30, 73, P.blue[2]);
+  for (let i = 0; i < 4; i++) envelope(c, 161, f.y + 48 + i * 17, 14, 9);
+  // Wall: cream boards under a red picture rail
+  for (let y = 0; y < H; y++) for (let x = 0; x < f.w; x++) c.px(f.x + x, top + y, x % 12 === 0 ? P.cream[0] : x % 12 === 1 ? P.cream[4] : P.cream[2]);
+  c.rect(f.x, top, f.w, 5, P.red[1]); c.rect(f.x, top + 5, f.w, 1, P.red[3]); c.rect(f.x, top + H - 7, f.w, 7, P.wood[1]); c.rect(f.x, top + H - 7, f.w, 1, P.wood[3]); c.rect(f.x, f.y, f.w, 4, INK, 60);
+  // Pigeonholes, badly overfilled
+  for (const [px, cols] of [[62, 7], [204, 3]] as const) {
+    c.rect(px - 2, top + 9, cols * 12 + 3, 40, INK); c.rect(px - 1, top + 10, cols * 12 + 1, 38, P.wood[2]);
+    for (let j = 0; j < 3; j++) for (let i = 0; i < cols; i++) {
+      const X = px + i * 12, Y = top + 12 + j * 12, h = hash(i + px, j, 5); c.rect(X, Y, 10, 10, P.night[1]);
+      for (let k = 0; k < 2 + h * 4; k++) c.rect(X + 1 + (k % 2), Y + 8 - k * 2, 8, 1, k % 2 ? P.cream[2] : P.white);
+      if (h > 0.6) { c.rect(X + 2, Y + 2, 7, 5, P.white); c.px(X + 5, Y + 4, h > 0.8 ? P.breach[2] : P.red[2]); }
+    }
+  }
+  // Pneumatic tubes and the wall clock, stopped at 02:47
+  for (const y of [top + 11, top + 17]) { c.rect(148, y, 54, 5, INK); c.rect(148, y + 1, 54, 3, P.blue[3]); c.rect(148, y + 1, 54, 1, P.blue[4]); for (let x = 156; x < 202; x += 15) c.rect(x, y, 4, 5, P.amber[2]); }
+  for (const x of [148, 156]) { c.rect(x, top + 11, 6, 40, INK); c.rect(x + 1, top + 11, 4, 40, P.blue[3]); c.rect(x + 1, top + 11, 1, 40, P.blue[4]); }
+  c.ellipse(302, top + 22, 9, 9, INK); c.ellipse(302, top + 22, 8, 8, P.wood[3]); c.ellipse(302, top + 22, 6, 6, P.white); c.line(302, top + 22, 305, top + 20, INK); c.line(302, top + 22, 298, top + 25, P.breach[2]);
+  // Loose letters on the floor
+  for (let i = 0; i < 26; i++) { const x = 24 + hash(i, 1) * 286, y = f.y + 14 + hash(i, 2) * 108; if (Math.abs(x - 168) < 30) continue; c.rect(x + 1, y + 1, 9, 6, P.night[0], 70); c.rect(x, y, 9, 6, P.white); c.rect(x, y + 5, 9, 1, P.cream[1]); c.line(x, y, x + 4, y + 3, P.cream[0]); c.line(x + 8, y, x + 4, y + 3, P.cream[0]); c.px(x + 4, y + 3, i % 4 ? P.red[2] : P.breach[2]); }
+  exit(c, l, P.red); shadowUnder(c, l); return c;
+}
+
+export function cipherRoom(l: RoomLayout): Canvas {
+  const H = 66, c = shell(l, H, P.slate), f = l.floor, top = f.y - H, cx = 160, cy = f.y + 66;
+  for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) {
+    const X = f.x + x, Y = f.y + y, r = Math.hypot((X - cx) / 1.35, Y - cy), a = Math.atan2(Y - cy, (X - cx) / 1.35), ring = Math.floor(r / 13), n = 6 + ring * 5, u = ((a + Math.PI) / (Math.PI * 2)) * n + ring * 0.5;
+    const joint = r % 13 < 1 || (u % 1) * ((Math.PI * 2 * r) / n) < 1, h = hash(ring, Math.floor(u) % n, 6);
+    c.px(X, Y, joint ? P.night[2] : ring === 4 ? P.purple[h > 0.5 ? 2 : 1] : h > 0.66 ? P.slate[3] : h > 0.3 ? P.slate[2] : P.night[4]);
+  }
+  // Inlaid alphabet ring
+  for (let i = 0; i < 26; i++) { const a = (i * Math.PI * 2) / 26; c.rect(cx + Math.cos(a) * 77 - 1, cy + Math.sin(a) * 57 - 1, 3, 3, i % 3 ? P.amber[2] : P.crystal[3]); }
+  // Curved stone wall
+  for (let y = 0; y < H; y++) for (let x = 0; x < f.w; x++) {
+    const row = Math.floor(y / 9), o = (x + (row % 2) * 10) % 20, h = hash(Math.floor((x + (row % 2) * 10) / 20), row, 8), e = Math.abs(x - f.w / 2) / (f.w / 2);
+    let v = y % 9 === 8 || o === 19 ? 1 : h > 0.7 ? 3 : 2; if (e > 0.82) v--; c.px(f.x + x, top + y, P.slate[Math.max(0, v) as 0]);
+  }
+  c.rect(f.x, top, f.w, 5, P.purple[1]); c.rect(f.x, top + 5, f.w, 1, P.purple[3]); c.rect(f.x, top + H - 6, f.w, 6, P.night[2]); c.rect(f.x, top + H - 6, f.w, 1, P.night[4]); c.rect(f.x, f.y, f.w, 4, INK, 80);
+  // Night windows
+  for (const x of [128, 184]) { c.ellipse(x, top + 28, 9, 13, INK); c.ellipse(x, top + 28, 8, 12, P.slate[4]); c.ellipse(x, top + 28, 6, 10, P.blue[0]); for (let i = 0; i < 5; i++) c.px(x - 4 + hash(i, x) * 8, top + 21 + hash(i, x, 2) * 13, P.amber[4]); c.rect(x, top + 19, 1, 19, P.slate[4]); }
+  // Fallen tape from the wheel
+  for (let i = 0; i < 70; i++) { const x = 120 - i * 0.6 + Math.sin(i / 5) * 7, y = f.y + 26 + i * 0.7; c.rect(x, y, 5, 3, i % 5 ? P.white : P.cream[1]); if (i % 3 === 0) c.px(x + 2, y + 1, INK); }
+  exit(c, l, P.purple); shadowUnder(c, l); return c;
+}
+
+function mailstation(f: number): Canvas {
+  const c = new Canvas(74, 60);
+  c.rect(4, 36, 66, 10, P.wood[3]); c.rect(4, 36, 66, 2, P.wood[4]); c.rect(6, 46, 62, 12, P.wood[2]); c.rect(9, 48, 18, 8, P.wood[1]); c.rect(47, 48, 18, 8, P.wood[1]); c.rect(16, 51, 4, 2, P.amber[3]); c.rect(54, 51, 4, 2, P.amber[3]);
+  c.rect(17, 4, 40, 30, P.crystal[1]); c.rect(17, 4, 40, 3, P.crystal[2]); c.rect(20, 8, 34, 22, P.night[0]); c.rect(31, 33, 12, 4, P.stone[1]);
+  envelope(c, 24, 12, 13, 9); for (let i = 0; i < 4; i++) c.rect(40, 12 + i * 4, i === f ? 11 : 8, 2, i === 1 ? P.breach[2] : P.crystal[3]); c.rect(24, 24, 27, 2, f ? P.breach[2] : P.breach[1]);
+  c.rect(24, 38, 26, 5, P.stone[3]); for (let i = 0; i < 8; i++) c.rect(25 + i * 3, 39, 2, 1, P.stone[1]); c.rect(26, 41, 20, 1, P.stone[1]);
+  c.rect(60, 30, 7, 7, P.red[2]); c.rect(61, 27, 2, 4, P.white); c.rect(7, 31, 9, 5, P.white); c.rect(8, 29, 9, 5, P.cream[2]); return c.outline();
+}
+function cabinet(): Canvas { const c = new Canvas(44, 50); c.rect(3, 3, 38, 45, P.green[1]); c.rect(3, 3, 38, 2, P.green[3]); c.rect(36, 5, 5, 43, P.green[0]); for (let j = 0; j < 3; j++) { c.rect(6, 7 + j * 14, 29, 12, P.green[2]); c.rect(6, 7 + j * 14, 29, 1, P.green[4]); c.rect(14, 10 + j * 14, 13, 4, P.white); c.rect(16, 11 + j * 14, 8, 1, INK); c.rect(17, 16 + j * 14, 7, 2, P.amber[3]); } c.rect(12, 5, 18, 5, P.white); c.rect(15, 3, 6, 4, P.amber[2]); return c.outline(); }
+function noticeboard(): Canvas { const c = new Canvas(50, 36); c.rect(2, 2, 46, 32, P.wood[2]); c.rect(4, 4, 42, 28, P.brick[4]); const note = (x: number, y: number, w: number, h: number, k: string) => { c.rect(x + 1, y + 1, w, h, INK, 90); c.rect(x, y, w, h, k); for (let i = 2; i < h - 1; i += 2) c.rect(x + 2, y + i, w - 4 - (i % 4), 1, P.stone[1]); c.px(x + w / 2, y, P.red[2]); }; note(7, 6, 15, 22, P.white); note(26, 6, 16, 11, P.amber[4]); note(27, 20, 13, 9, P.blue[4]); return c.outline(); }
+function conveyor(f: number): Canvas { const c = new Canvas(100, 34); c.rect(4, 12, 92, 10, P.night[2]); c.rect(4, 12, 92, 1, P.stone[2]); for (let i = -1; i < 12; i++) c.rect(6 + i * 8 + f * 2, 13, 1, 8, P.night[3]); c.rect(4, 22, 92, 6, P.stone[1]); c.rect(4, 22, 92, 1, P.stone[3]); for (const x of [8, 47, 86]) c.rect(x, 28, 5, 5, P.stone[0]); for (let i = 0; i < 4; i++) { const x = 6 + ((i * 24 + f * 2) % 80); envelope(c, x, 5 + (i % 2), 14, 10); } c.ellipse(9, 17, 3, 3, P.amber[2]); c.ellipse(91, 17, 3, 3, P.amber[2]); return c.outline(); }
+function doorlog(): Canvas { const c = new Canvas(32, 38); c.rect(12, 18, 8, 16, P.wood[2]); c.rect(8, 33, 16, 3, P.wood[1]); c.poly([[3, 14], [28, 14], [25, 21], [6, 21]], P.wood[3]); c.rect(4, 7, 12, 11, P.white); c.rect(16, 7, 12, 11, P.cream[3]); c.rect(15, 7, 1, 11, P.stone[2]); for (let i = 0; i < 4; i++) { c.rect(6, 9 + i * 2, 8, 1, P.stone[1]); c.rect(18, 9 + i * 2, 8, 1, i === 2 ? P.breach[2] : P.stone[1]); } return c.outline(); }
+function letters(s: number): Canvas { const c = new Canvas(38, 28); for (let i = 0; i < 11; i++) { const y = 21 - Math.floor(i / 4) * 5 - (i % 2) * 2, x = 3 + (i % 4) * 7 + hash(i, s) * 5 + Math.floor(i / 4) * 3; envelope(c, Math.round(x) & ~1, y, 12, 8); } return c.outline(); }
+
+function bigwheel(f: number): Canvas {
+  const c = new Canvas(74, 80), m = 36.5, y0 = 36; c.rect(16, 66, 42, 12, P.wood[2]); c.rect(16, 66, 42, 2, P.wood[4]); c.rect(26, 60, 22, 8, P.stone[1]);
+  c.ellipse(m, y0, 34, 34, INK); c.ellipse(m, y0, 33, 33, P.amber[1]); c.ellipse(m - 1, y0 - 1, 31, 31, P.amber[2]); c.ellipse(m, y0, 28, 28, P.night[1]);
+  for (let i = 0; i < 26; i++) { const a = (i * Math.PI * 2) / 26; c.rect(m + Math.cos(a) * 25 - 1, y0 + Math.sin(a) * 25 - 1, 2, 3, i % 2 ? P.white : P.amber[3]); }
+  c.ellipse(m, y0, 20, 20, P.purple[1]); c.ellipse(m - 1, y0 - 1, 18, 18, P.purple[2]);
+  for (let i = 0; i < 13; i++) { const a = ((i + f / 4) * Math.PI * 2) / 13; c.rect(m + Math.cos(a) * 15 - 1, y0 + Math.sin(a) * 15 - 1, 2, 3, P.crystal[3]); }
+  for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2 + (f * Math.PI) / 26; c.line(m, y0, m + Math.cos(a) * 11, y0 + Math.sin(a) * 11, P.amber[2]); }
+  c.ellipse(m, y0, 5, 5, P.amber[3]); crystalShape(c, m, y0 + 5, 6, 10, P.crystal); c.poly([[33, 0], [40, 0], [36.5, 6]], P.breach[2]); return c.outline();
+}
+function workbench(): Canvas { const c = new Canvas(72, 44); c.rect(3, 16, 66, 11, P.wood[3]); c.rect(3, 16, 66, 2, P.wood[4]); c.rect(5, 27, 62, 4, P.wood[1]); c.rect(7, 31, 6, 11, P.wood[2]); c.rect(59, 31, 6, 11, P.wood[2]); c.ellipse(17, 16, 8, 5, P.amber[2]); c.ellipse(17, 16, 5, 3, P.purple[2]); c.px(17, 16, P.white); c.rect(30, 15, 16, 9, P.white); for (let i = 0; i < 3; i++) c.rect(32, 17 + i * 2, 11, 1, P.stone[1]); c.ellipse(56, 13, 6, 6, P.amber[1]); c.ellipse(56, 13, 4, 4, P.blue[4]); c.line(60, 17, 64, 22, P.wood[1]); c.rect(47, 7, 3, 9, P.white); c.rect(48, 4, 1, 3, P.amber[3]); return c.outline(); }
+function bookcase(): Canvas { const c = new Canvas(50, 64); c.rect(3, 3, 44, 59, P.wood[1]); c.rect(3, 3, 44, 2, P.wood[3]); const k = [P.red, P.blue, P.green, P.purple, P.amber, P.crystal]; for (let j = 0; j < 4; j++) { c.rect(6, 7 + j * 14, 38, 12, P.night[0]); let x = 7; for (let i = 0; x < 41; i++) { const h = 7 + Math.floor(hash(i, j) * 4), w = 3 + Math.floor(hash(i, j, 2) * 2), r = k[Math.floor(hash(i, j, 3) * 6)]!; c.rect(x, 19 + j * 14 - h, w, h, r[2]); c.rect(x, 19 + j * 14 - h, 1, h, r[3]); c.rect(x, 21 + j * 14 - h, w, 1, P.amber[4]); x += w; } } return c.outline(); }
+function bust(): Canvas { const c = new Canvas(28, 50); c.rect(6, 32, 16, 16, P.stone[2]); c.rect(4, 30, 20, 3, P.stone[4]); c.rect(4, 46, 20, 3, P.stone[1]); c.rect(9, 38, 10, 5, P.amber[2]); c.rect(11, 40, 1, 2, INK); c.rect(13, 40, 1, 2, INK); c.rect(15, 40, 1, 2, INK); c.ellipse(14, 27, 8, 4, P.stone[3]); c.rect(11, 20, 6, 6, P.stone[3]); c.ellipse(14, 14, 7, 8, P.stone[4]); c.rect(17, 8, 3, 12, P.stone[2]); c.rect(11, 14, 2, 1, P.stone[0]); c.rect(15, 14, 2, 1, P.stone[0]); c.rect(12, 18, 4, 1, P.stone[1]); for (let i = 0; i < 6; i++) c.rect(6 + i * 3, 7 - (i % 2) + Math.abs(i - 2.5), 3, 2, i % 2 ? P.green[2] : P.green[3]); return c.outline(); }
+function starchart(): Canvas { const c = new Canvas(46, 44); c.poly([[3, 4], [43, 2], [43, 40], [3, 41]], P.blue[0]); c.rect(1, 2, 44, 3, P.wood[3]); c.rect(1, 39, 44, 3, P.wood[3]); c.ellipse(23, 22, 14, 14, P.blue[1]); c.ellipse(23, 22, 12, 12, P.blue[0]); const s: [number, number][] = [[14, 14], [20, 18], [27, 15], [33, 21], [28, 28], [18, 29]]; s.forEach(([x, y], i) => { const n = s[(i + 1) % s.length]!; if (i < 5) c.line(x, y, n[0], n[1], P.blue[3]); c.rect(x - 1, y - 1, 2, 2, P.amber[4]); }); return c.outline(); }
+function tallclock(): Canvas { const c = new Canvas(30, 70); c.rect(5, 6, 20, 62, P.wood[2]); c.rect(3, 4, 24, 3, P.wood[4]); c.poly([[15, 0], [24, 5], [6, 5]], P.wood[3]); c.rect(3, 64, 24, 4, P.wood[1]); c.ellipse(15, 17, 8, 8, INK); c.ellipse(15, 17, 7, 7, P.white); c.line(15, 17, 15, 12, INK); c.line(15, 17, 12, 20, P.breach[2]); c.rect(9, 30, 12, 30, P.night[1]); c.rect(15, 30, 1, 19, P.amber[2]); c.ellipse(15, 50, 3, 3, P.amber[3]); return c.outline(); }
+function telescope(): Canvas { const c = new Canvas(40, 48); c.line(20, 26, 10, 45, P.wood[2]); c.line(21, 26, 11, 45, P.wood[2]); c.line(20, 26, 30, 45, P.wood[1]); c.line(21, 26, 31, 45, P.wood[1]); c.rect(20, 26, 2, 20, P.wood[3]); c.poly([[4, 26], [32, 5], [37, 11], [8, 31]], P.amber[2]); c.poly([[4, 26], [32, 5], [34, 7], [5, 28]], P.amber[4]); c.line(30, 6, 36, 13, P.purple[1]); c.line(14, 19, 18, 25, P.purple[1]); return c.outline(); }
+function keychest(open: boolean): Canvas { const c = new Canvas(42, 40); if (open) { c.rect(4, 6, 34, 9, P.night[1]); c.rect(3, 3, 36, 5, P.purple[2]); c.rect(3, 3, 36, 1, P.purple[4]); crystalShape(c, 21, 22, 10, 17, P.amber); } else { c.rect(3, 11, 36, 10, P.purple[2]); c.rect(3, 11, 36, 2, P.purple[4]); } c.rect(3, 21, 36, 16, P.purple[1]); for (const x of [8, 31]) c.rect(x, open ? 21 : 11, 3, open ? 16 : 26, P.amber[2]); c.rect(3, 21, 36, 2, P.amber[2]); c.rect(16, 19, 10, 10, P.amber[3]); c.rect(20, 22, 2, 4, INK); return c.outline(); }
+function candles(f: number): Canvas { const c = new Canvas(16, 42); c.rect(7, 16, 2, 22, P.night[3]); c.rect(4, 37, 8, 3, P.night[3]); c.rect(3, 14, 10, 2, P.amber[1]); c.rect(6, 7, 4, 7, P.white); c.rect(7 - f, 3, 2, 4, P.amber[3]); c.px(7, 2 + f, P.amber[4]); return c.outline(); }
+
+function letter(): Canvas { const c = new Canvas(13, 11); envelope(c, 1, 1, 10, 7); return c.outline(); }
+/** The recovered key and the message canister it arrives in, for the ending. */
+export function key(r: Ramp): Canvas { const c = new Canvas(40, 20); c.ellipse(10, 10, 8, 8, r[2]); c.ellipse(9, 9, 6, 6, r[3]); c.ellipse(10, 10, 4, 4, INK); crystalShape(c, 10, 14, 5, 8, P.crystal); c.rect(17, 8, 20, 4, r[2]); c.rect(17, 8, 20, 1, r[4]); c.rect(28, 12, 3, 4, r[2]); c.rect(33, 12, 4, 5, r[2]); return c.outline(); }
+export function canister(): Canvas { const c = new Canvas(28, 48); c.rect(5, 8, 18, 32, P.blue[3]); c.rect(7, 8, 3, 32, P.blue[4]); c.rect(19, 8, 4, 32, P.blue[2]); c.rect(3, 3, 22, 8, P.amber[2]); c.rect(3, 3, 22, 2, P.amber[4]); c.rect(3, 38, 22, 7, P.amber[2]); c.rect(3, 38, 22, 1, P.amber[4]); envelope(c, 7, 19, 14, 10); return c.outline(); }
+
+export function furniture(): Record<string, Canvas> {
+  const o: Record<string, Canvas> = { cabinet: cabinet(), noticeboard: noticeboard(), doorlog: doorlog(), 'letters-0': letters(1), 'letters-1': letters(7), letter: letter(), workbench: workbench(), bookcase: bookcase(), bust: bust(), starchart: starchart(), tallclock: tallclock(), telescope: telescope(), keychest: keychest(false), 'keychest-open': keychest(true) };
+  for (const f of [0, 1]) { o[`mailstation-${f}`] = mailstation(f); o[`candles-${f}`] = candles(f); }
+  for (const f of [0, 1, 2, 3]) { o[`conveyor-${f}`] = conveyor(f); o[`bigwheel-${f}`] = bigwheel(f); }
+  return o;
+}

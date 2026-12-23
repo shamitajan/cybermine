@@ -48,6 +48,10 @@ export const NPC_SCRIPTS: Record<NpcId, Script> = {
       ],
     },
     {
+      when: (f) => f.has('solved:inbox'),
+      lines: say('chief', 'So they wrote to Pip as me, with one letter changed. I\u2019ve seen people twice Pip\u2019s age fall for less. Good work.', 'Pip\u2019s old door code is dead. And that key you\u2019re holding fits the Cipher Tower. Professor Quill is waiting, north-west, over the bridge.'),
+    },
+    {
       when: (f) => f.has('ready'),
       lines: say('chief', 'The Inbox is waiting, investigator. West, through Postbell Meadow. Trust nothing with a red stamp on it.'),
     },
@@ -73,6 +77,7 @@ export const NPC_SCRIPTS: Record<NpcId, Script> = {
         { label: 'Is the letter still inside?', lines: say('pip', 'Somewhere in the sorting room, with all the rest. The door sealed before I could pull it out.') },
       ],
     },
+    { when: (f) => f.has('solved:inbox'), lines: say('pip', 'New door code. Nobody knows it but me. I haven\u2019t even told the door. Joke. I told the door.', 'If you ever want to go back over those messages, the sorting room\u2019s open.') },
     { lines: say('pip', 'Names are easy to fake. Addresses are harder. I\u2019ve written that on my hand now.') },
   ],
   quill: [

@@ -66,6 +66,8 @@ export class WorldScene extends Phaser.Scene {
       on('game:new', () => this.startNew()),
       on('game:continue', () => this.resume()),
       on('game:title', () => this.showTitle()),
+      on('room:enter', (id) => this.goInside(id)),
+      on('room:left', () => { this.scene.wake(); this.takeControl(); }),
       on('world:interact', () => { if (this.scene.isActive()) this.explorer.current?.use(); }),
       subscribe(() => this.refreshSeals()),
     ];
@@ -143,7 +145,7 @@ export class WorldScene extends Phaser.Scene {
   private showTitle(): void {
     if (this.scene.isSleeping()) { this.scene.stop('room'); this.scene.wake(); }
     this.tour = 0;
-    this.cameras.main.stopFollow();
+    this.cameras.main.stopFollow().resetFX();
     this.explorer.hide();
     this.beacon.setVisible(false); this.goalFlag.setVisible(false); this.guide.setVisible(false);
     this.movePlayer(PLAYER_START.x, PLAYER_START.y);
@@ -174,7 +176,7 @@ export class WorldScene extends Phaser.Scene {
     cam.centerOn(this.player.x, this.player.y);
     this.aimedAt = '';
     this.sinceNav = NAV_EVERY;
-    setState({ mode: 'play', place: 'island', position: { x: Math.round(this.player.x), y: Math.round(this.player.y) } });
+    setState({ mode: 'play', place: 'island', busy: false, position: { x: Math.round(this.player.x), y: Math.round(this.player.y) } });
   }
 
   // --- Every frame --------------------------------------------------------
@@ -245,5 +247,13 @@ export class WorldScene extends Phaser.Scene {
     emit('sound', locked ? 'locked' : 'open');
     if (locked) this.cameras.main.shake(140, 0.0025);
     setState({ room: id, prompt: null });
+  }
+  /** The island sleeps, exactly as it was, while the player is in a building. */
+  private goInside(id: RoomId): void {
+    setState({ room: null, busy: true });
+    persist();
+    const cam = this.cameras.main;
+    cam.fadeOut(260, 21, 19, 43);
+    cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => { this.explorer.hide(); this.scene.launch('room', { id }); this.scene.sleep(); });
   }
 }

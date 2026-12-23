@@ -24,7 +24,9 @@ export interface GameState {
   /** The case instrument in use, such as a computer terminal. */
   panel: string | null;
   /** The case that has just been closed, while its ending plays. */
-  closing: RoomId | null;
+  closing: { id: RoomId; result: Result } | null;
+  /** True while walking through a door, so nothing else can happen. */
+  busy: boolean;
   prompt: Prompt | null;
   area: BiomeId | null;
   caption: string | null;
@@ -44,7 +46,7 @@ export interface GameState {
 }
 
 const saved = loadSave();
-const QUIET = { overlay: null, dialogue: null, room: null, panel: null, closing: null, prompt: null, nav: null, area: null } as const;
+const QUIET = { overlay: null, dialogue: null, room: null, panel: null, closing: null, busy: false, prompt: null, nav: null, area: null } as const;
 let state: GameState = {
   mode: 'loading', place: 'island', ...QUIET, caption: null, toasts: [],
   flags: new Set(saved.flags), areas: new Set(saved.areas), achievements: new Set(saved.achievements), results: saved.results, cases: saved.cases,
@@ -81,7 +83,7 @@ export const quieten = (): void => setState({ ...QUIET });
 // --- Progress -------------------------------------------------------------
 
 /** True when the player should be able to walk. */
-export const worldHasFocus = (): boolean => state.mode === 'play' && !state.dialogue && !state.room && !state.overlay && !state.panel && !state.closing;
+export const worldHasFocus = (): boolean => state.mode === 'play' && !state.dialogue && !state.room && !state.overlay && !state.panel && !state.closing && !state.busy;
 
 let toastId = 0;
 export function toast(icon: string, title: string, text: string): void {
@@ -117,7 +119,7 @@ export function saveCase(id: RoomId, data: unknown): void {
 }
 /** Record a solved case, keep the best result, and play its ending. */
 export function closeCase(id: RoomId, result: Result): void {
-  setState({ results: { ...state.results, [id]: better(state.results[id], result) }, panel: null, closing: id, destination: state.destination === id ? null : state.destination });
+  setState({ results: { ...state.results, [id]: better(state.results[id], result) }, panel: null, closing: { id, result }, destination: state.destination === id ? null : state.destination });
   raise(solvedFlag(id));
   award();
   persist();

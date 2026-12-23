@@ -12,6 +12,9 @@ const SOUNDS: Record<SoundName, Note[]> = {
   locked: [{ f: 190, to: 120, len: 0.1, type: 'square', vol: 0.06 }, { f: 150, to: 90, at: 0.12, len: 0.14, type: 'square', vol: 0.06 }],
   discover: [{ f: 523, len: 0.1, type: 'triangle', vol: 0.1 }, { f: 659, at: 0.09, len: 0.1, type: 'triangle', vol: 0.1 }, { f: 988, at: 0.18, len: 0.25, type: 'triangle', vol: 0.1 }],
   breach: [{ f: 220, to: 55, len: 0.9, type: 'sawtooth', vol: 0.09 }, { f: 233, to: 50, len: 0.9, type: 'square', vol: 0.05 }],
+  stamp: [{ f: 180, to: 60, len: 0.09, type: 'square', vol: 0.12 }, { f: 660, at: 0.08, len: 0.1, type: 'triangle', vol: 0.08 }],
+  wrong: [{ f: 233, len: 0.12, type: 'triangle', vol: 0.12 }, { f: 175, at: 0.11, len: 0.2, type: 'triangle', vol: 0.12 }],
+  solve: [523, 659, 784, 1047, 1319].map((f, i) => ({ f, at: i * 0.1, len: i === 4 ? 0.5 : 0.14, type: 'triangle' as const, vol: 0.11 })),
   slam: [{ f: 110, to: 38, len: 0.22, type: 'square', vol: 0.12 }],
 };
 

@@ -12,4 +12,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'curious', name: 'Leave no stone', how: 'Examine every sign, terminal and curiosity.', earned: (p) => OBJECTS.every((o) => p.flags.has(`seen:${o.id}`)) },
   { id: 'patrol', name: 'Joint patrol', how: 'Win the approval of a certain cat.', earned: (p) => p.flags.has('met:byte') },
   { id: 'taunted', name: 'Not amused', how: 'Read all three of CAVE-IN\u2019s taunts.', earned: (p) => ['plaza', 'relay', 'amber'].every((t) => p.flags.has(`seen:terminal-${t}`)) },
+  { id: 'inbox', name: 'Return to sender', how: 'Solve Case 01, The Inbox.', earned: (p) => p.flags.has('solved:inbox') },
+  { id: 'steady', name: 'Steady hands', how: 'Close any case without a single mistake.', earned: (p) => Object.values(p.results).some((r) => r.mistakes === 0) },
+  { id: 'unaided', name: 'No help needed', how: 'Close any case without asking for a hint.', earned: (p) => Object.values(p.results).some((r) => r.hints === 0) },
 ];

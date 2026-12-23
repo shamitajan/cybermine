@@ -9,6 +9,10 @@ export function registerAnimations(scene: Phaser.Scene): void {
   for (const n of names) if (/^(flower|tuft|reed)-.*0$/.test(n)) make(n.slice(0, -2), [n, n.replace(/0$/, '1')], 1.6);
   make('crystal', [0, 1, 2, 3].map((i) => `crystal-${i}`), 3);
   make('terminal', ['terminal-0', 'terminal-1'], 2);
+  make('mailstation', ['mailstation-0', 'mailstation-1'], 2);
+  make('candles', ['candles-0', 'candles-1'], 4);
+  make('conveyor', [0, 1, 2, 3].map((i) => `conveyor-${i}`), 6);
+  make('bigwheel', [0, 1, 2, 3].map((i) => `bigwheel-${i}`), 3);
   make('smoke', [0, 1, 2, 3].map((i) => `smoke-${i}`), 3, 0);
   make('glint', [0, 1, 2, 3].map((i) => `glint-${i}`), 4, 0);
   for (const k of ['a', 'b']) make(`butterfly-${k}`, [`butterfly-${k}-0`, `butterfly-${k}-1`], 9);

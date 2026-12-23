@@ -8,6 +8,9 @@ import { emblem, logo, props } from './props.ts';
 import { paintWorld } from './ground.ts';
 import { P, type Ramp } from './palette.ts';
 import { compassFace, compassNeedle, doorArrow, flag, folder, guide, mapIcons, mapScroll, miniHead, pauseBars, pip, star, trophy, youArrow } from './icons.ts';
+import { canister, cipherRoom, furniture, inboxRoom, key } from './rooms.ts';
+import { layout as inboxLayout } from '../src/challenges/inbox/room.ts';
+import { layout as cipherLayout } from '../src/challenges/cipher/room.ts';
 import { ROOMS } from '../src/content/rooms.ts';
 
 const OUT = new URL('../public/assets/', import.meta.url), GEN = new URL('../src/generated/', import.meta.url);
@@ -15,7 +18,7 @@ mkdirSync(new URL('portraits/', OUT), { recursive: true }); mkdirSync(GEN, { rec
 const save = (name: string, c: Canvas) => writeFileSync(new URL(name, OUT), encodePng(c.w, c.h, c.d));
 function scaled(c: Canvas, s: number): Canvas { const o = new Canvas(c.w * s, c.h * s); for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) { const i = (Math.floor(y / s) * c.w + Math.floor(x / s)) * 4; o.d.set(c.d.subarray(i, i + 4), (y * o.w + x) * 4); } return o; }
 
-const sprites: Record<string, Canvas> = props();
+const sprites: Record<string, Canvas> = { ...props(), ...furniture() };
 for (const [k, f] of Object.entries(buildings)) sprites[`building-${k}`] = f();
 sprites['pip-look'] = pip(P.crystal); sprites['pip-new'] = pip(P.amber); sprites['door-locked'] = doorArrow(P.breach); sprites['door-open'] = doorArrow(P.crystal); sprites['door-solved'] = doorArrow(P.amber); sprites['goal-flag'] = flag();
 for (let i = 0; i < 16; i++) sprites[`guide-${i}`] = guide(i);
@@ -53,4 +56,6 @@ for (const [k, f] of Object.entries(mapIcons)) save(`ui/map-${k}.png`, f());
 for (const k of ['chief', ...ROOMS.map((r) => r.keeper)]) save(`ui/head-${k}.png`, miniHead(sprites[`${k}-down-0`]!, k === 'bolt' ? 5 : 4));
 for (const [k, c] of Object.entries({ flag: flag(), star: star(), you: youArrow(), compass: compassFace(), 'pip-goal': pip(P.amber), 'btn-map': mapScroll(), 'btn-case': folder(), 'btn-pause': pauseBars(), 'trophy-on': trophy(true), 'trophy-off': trophy(false) })) save(`ui/${k}.png`, c);
 for (let i = 0; i < 8; i++) save(`ui/needle-${i}.png`, compassNeedle(i));
+save('ui/key.png', key(P.amber)); save('ui/canister.png', canister());
+save('room-inbox.png', inboxRoom(inboxLayout)); save('room-cipher.png', cipherRoom(cipherLayout));
 console.log(`art: ${at.length} sprites, atlas ${SIZE}x${atlas.h}, ${w.scenery.length} scenery pieces`);

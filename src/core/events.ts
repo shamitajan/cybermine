@@ -1,4 +1,6 @@
 /** Typed event bus: the only channel between the Phaser world and the React interface. */
+import type { RoomId } from '../content/world.ts';
+
 export interface Events {
   /** The interact key was pressed while the interface has focus. */
   'ui:action': undefined;
@@ -8,11 +10,15 @@ export interface Events {
   'game:new': undefined;
   'game:continue': undefined;
   'game:title': undefined;
+  /** The player chose to go inside a case building. */
+  'room:enter': RoomId;
+  /** The player has walked back out. */
+  'room:left': undefined;
   'intro:next': undefined;
   'intro:skip': undefined;
   'sound': SoundName;
 }
-export type SoundName = 'step' | 'blip' | 'select' | 'open' | 'locked' | 'discover' | 'breach' | 'slam';
+export type SoundName = 'step' | 'blip' | 'select' | 'open' | 'locked' | 'discover' | 'breach' | 'slam' | 'stamp' | 'wrong' | 'solve';
 
 type Handler<T> = (payload: T) => void;
 const handlers = new Map<keyof Events, Set<Handler<never>>>();

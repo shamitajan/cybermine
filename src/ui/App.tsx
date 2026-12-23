@@ -1,10 +1,12 @@
 import type { CSSProperties } from 'react';
 import { asset, useGame, useLeaving } from './hooks.ts';
+import { CaseClosed } from './cases/CaseClosed.tsx';
+import { CasePanel } from './cases/CasePanel.tsx';
 import { CaseFile } from './CaseFile.tsx';
 import { Compass } from './Compass.tsx';
 import { DialogueBox } from './DialogueBox.tsx';
 import { FieldMap } from './FieldMap.tsx';
-import { AreaBanner, InteractPrompt, MissionPanel, Toasts } from './Hud.tsx';
+import { AreaBanner, InteractPrompt, MissionPanel, RoomStrip, Toasts } from './Hud.tsx';
 import { PauseMenu } from './PauseMenu.tsx';
 import { RoomDoor } from './RoomDoor.tsx';
 import { Caption, Loading, TitleScreen } from './TitleScreen.tsx';
@@ -15,6 +17,7 @@ const MARKS = { '--mark-lock': mark('mark-lock.png'), '--mark-open': mark('mark-
 
 export function App() {
   const mode = useGame((s) => s.mode), overlay = useGame((s) => s.overlay), room = useGame((s) => s.room);
+  const inside = useGame((s) => s.place !== 'island'), panel = useGame((s) => s.panel), closing = useGame((s) => s.closing);
   const talking = useGame((s) => s.dialogue !== null), scale = useGame((s) => s.scale);
   const { shown, leaving } = useLeaving(overlay);
   return (
@@ -23,19 +26,21 @@ export function App() {
       {mode === 'title' && <TitleScreen />}
       {mode === 'intro' && <Caption />}
       {mode === 'play' && <>
-        <MissionPanel />
+        {inside ? <RoomStrip /> : <MissionPanel />}
         <Compass />
         <AreaBanner />
-        {!talking && !room && !overlay && <InteractPrompt />}
+        {!talking && !room && !overlay && !panel && !closing && <InteractPrompt />}
         {talking && <DialogueBox />}
         {room && <RoomDoor id={room} />}
+        {panel && <CasePanel panel={panel} />}
+        {closing && <CaseClosed {...closing} />}
         {shown && <div className={`veil ${leaving ? 'leaving' : ''}`} inert={leaving}>
           {shown === 'menu' && <PauseMenu />}
           {shown === 'map' && <FieldMap />}
           {shown === 'casefile' && <CaseFile />}
         </div>}
       </>}
-      {!shown && <Toasts />}
+      {!shown && !panel && !closing && <Toasts />}
     </div>
   );
 }

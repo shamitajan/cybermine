@@ -1,4 +1,5 @@
-import { ROOMS } from '../content/rooms.ts';
+import { CHALLENGES } from '../challenges/registry.ts';
+import { ROOMS, roomById } from '../content/rooms.ts';
 import { metFlag, objective, roomStatus } from '../core/progression.ts';
 import { areaLabel } from '../core/store.ts';
 import { emit } from '../core/events.ts';
@@ -13,6 +14,13 @@ export function MissionPanel() {
       <CasePips />
     </section>
   );
+}
+/** Inside a building the mission shrinks to one line, so the room can be seen. */
+export function RoomStrip() {
+  const place = useGame((s) => s.place), saved = useGame((s) => (s.place === 'island' ? undefined : s.cases[s.place]));
+  if (place === 'island') return null;
+  const r = roomById(place);
+  return <section className="strip" aria-label="Current mission"><b>Case {r.number}: {r.name}</b><span>{CHALLENGES[place]?.goal(saved)}</span></section>;
 }
 /** One crystal per case: hollow, keeper questioned, or solved. */
 export function CasePips() {

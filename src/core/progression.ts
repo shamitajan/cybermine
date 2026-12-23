@@ -6,6 +6,9 @@ export type Flags = ReadonlySet<string>;
 export const metFlag = (npc: string) => `met:${npc}`;
 export const solvedFlag = (room: RoomId) => `solved:${room}`;
 
+/** Raised the first time the player walks into a case building. */
+export const arrivedFlag = (room: RoomId) => `inside:${room}`;
+
 export type RoomStatus = 'locked' | 'open' | 'solved';
 export function roomStatus(id: RoomId, flags: Flags): RoomStatus {
   if (flags.has(solvedFlag(id))) return 'solved';

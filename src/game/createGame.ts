@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { setState } from '../core/store.ts';
 import { BootScene } from './BootScene.ts';
 import { pixelScale } from './scale.ts';
+import { RoomScene } from './RoomScene.ts';
 import { WorldScene } from './WorldScene.ts';
 
 export function createGame(parent: HTMLElement): Phaser.Game {
@@ -18,6 +19,6 @@ export function createGame(parent: HTMLElement): Phaser.Game {
     audio: { noAudio: true },
     input: { keyboard: false, gamepad: false },
     scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
-    scene: [BootScene, WorldScene],
+    scene: [BootScene, WorldScene, RoomScene],
   });
 }
