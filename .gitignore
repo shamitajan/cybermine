@@ -3,6 +3,9 @@ dist/
 test-results/
 playwright-report/
 .env*
+!.env.example
+*.pem
+*.key
 *.local
 .DS_Store
 .claude/settings.local.json

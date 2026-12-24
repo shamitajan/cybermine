@@ -9,18 +9,32 @@ jobs:
   policy:
     name: Attribution policy
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-node@v6
         with: { node-version: 22 }
       - run: node scripts/check-attribution.mjs --history
-  game:
-    name: Types, tests, build and browser
+  dependencies:
+    name: Known vulnerabilities in dependencies
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v6
+        with: { node-version: 22 }
+      # Reads the lockfile only. Fails on high and critical advisories; lower ones are listed in the log.
+      - run: npm audit --audit-level=high
+  game:
+    name: Types, lint, tests, build and browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v6
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run check
@@ -31,7 +45,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
       # The attach step starts the dev server and never returns, so it is run separately below.
       - run: npx --yes @devcontainers/cli up --workspace-folder . --skip-post-attach
       - run: npx --yes @devcontainers/cli exec --workspace-folder . npm run check

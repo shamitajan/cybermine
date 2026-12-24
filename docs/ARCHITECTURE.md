@@ -42,6 +42,7 @@
 
 - `src/core` and `src/content` never import Phaser or React, so they are tested in plain Node.
 - `src/game` and `src/ui` never import each other.
+- `npm run lint` enforces both of these rules (`eslint.config.js`).
 - Progress is a set of named flags (`briefed`, `met:pip`, `solved:inbox`). What the player should do next is always calculated from them, never stored.
 - Whoever has focus gets the keys: `worldHasFocus()` in the store is the only place that decides.
 

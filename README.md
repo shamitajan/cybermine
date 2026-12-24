@@ -4,7 +4,7 @@
 
 CYBERMINE is a pixel-art adventure game about cybersecurity. You are the newest investigator at CYBERMINE. At 02:47 this morning, someone calling themselves CAVE-IN sealed six buildings and turned the island's systems against it. Walk the island, question the keepers, and work out how it happened.
 
-> **Status:** Stage 8. All six cases and the ending are playable from start to finish. Music, fuller sound, wider browser testing and a public address come next; see the [roadmap](docs/ROADMAP.md).
+> **Status:** in development, not yet released. All six cases and the ending are built and covered by automated browser tests in Chromium. **Open blocker:** the owner has reported being unable to get past the Case 01 introduction into the investigation; until that is confirmed fixed, Case 01 is not considered complete. See the [roadmap](docs/ROADMAP.md#open-blockers).
 
 ![The CYBERMINE title screen over the island](docs/screenshot.png)
 
@@ -40,19 +40,65 @@ Progress is saved in your browser.
 
 ## Develop
 
-Open the repository in GitHub Codespaces (**Code > Codespaces > Create codespace on main**). It installs everything, starts the game and opens a preview.
+**Technology:** TypeScript, Phaser 3 (the world), React (the interface), Vite (development and builds) and CSS. There is no backend, no account and nothing to configure: the game needs no environment variables or keys.
 
-If your Codespace is older than the latest version, update it with `git pull && npm ci`. The title screen shows the version you are playing.
+### In GitHub Codespaces (preferred)
+
+Choose **Code > Codespaces > Create codespace on main**. The container installs everything, including the test browser, starts the game and opens a preview.
+
+If your Codespace is older than the latest version, update it with `git pull && npm ci`, then restart `npm run dev`. The title screen shows the version you are playing.
+
+### On your own computer
+
+You need Git and Node.js 22.18 or newer.
 
 ```sh
-npm run dev           # run the game
-npm run check         # types, unit tests and build
-npm run test:browser  # play through it in a real browser
-npm run art           # redraw every sprite and the island
+git clone https://github.com/shamitajan/cybermine.git
+cd cybermine
+npm ci
+npx playwright install chromium   # only needed for the browser tests
+npm run dev                       # then open http://localhost:5173
 ```
 
-- [Architecture](docs/ARCHITECTURE.md)
-- [Art direction](docs/ART.md)
-- [Contributor instructions](AGENTS.md), including the Git attribution policy
+### Commands
 
-Built with TypeScript, Phaser 3, React and Vite. All art and sound is original. Security content is simulated and never touches a real system.
+| Command | |
+| --- | --- |
+| `npm run dev` | Run the game, reloading as you edit |
+| `npm run check` | Types, lint, unit tests and production build |
+| `npm test` | Unit tests only |
+| `npm run test:browser` | Play through the game in Chromium. Takes several minutes |
+| `npm run lint` | Lint, including the rules that keep the architecture separate |
+| `npm run build`, `npm run preview` | Build into `dist/`, then serve that build |
+| `npm run art` | Redraw every sprite and the island |
+
+To run one browser test file: `npm run test:browser -- journey`. To use a Chromium you already have, set `CHROMIUM_PATH` to its executable.
+
+### Project structure
+
+| Folder | |
+| --- | --- |
+| `src/core` | State, saving, progression, dialogue and input. No engine or interface code |
+| `src/content` | The island, story text, rooms and achievements |
+| `src/challenges` | The six cases, one folder each |
+| `src/game` | The Phaser world |
+| `src/ui` | The React interface |
+| `src/audio` | Synthesised sound effects |
+| `art` | Scripts that draw every image in `public/assets` |
+| `tests/unit`, `tests/browser` | Node unit tests, Playwright browser tests |
+| `docs` | Architecture, art direction and roadmap |
+
+### Deployment
+
+The game is not deployed yet. `.github/workflows/pages.yml` is ready to publish it to GitHub Pages but has never been run, so treat it as untested. It is started by hand, only from `main`, and runs every check before publishing. When the owner approves going public:
+
+1. In **Settings > Pages**, set **Source** to **GitHub Actions**.
+2. In **Actions > Publish to GitHub Pages**, choose **Run workflow**.
+
+### More
+
+- [Contributing](CONTRIBUTING.md) and the [rules for coding agents](AGENTS.md), including the Git attribution policy
+- [Reporting a security problem](SECURITY.md)
+- [Architecture](docs/ARCHITECTURE.md), [art direction](docs/ART.md) and [roadmap](docs/ROADMAP.md)
+
+All art and sound is original. Security content is simulated and never touches a real system. No licence has been chosen yet, so the code and art are not currently offered for reuse.
