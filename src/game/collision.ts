@@ -47,11 +47,13 @@ export function slide(map: CollisionMap, box: Box, dx: number, dy: number, extra
     const okY = sy !== 0 && free(x, y + sy);
     if (okY) y += sy;
     // Pushing straight at a corner: ease round it rather than sticking.
-    if (sx && !okX && !dy) { const s = side((o) => free(x + sx, y + o) && free(x, y + Math.sign(o))); if (s) y += s * Math.abs(sx); }
-    if (sy && !okY && !dx) { const s = side((o) => free(x + o, y + sy) && free(x + Math.sign(o), y)); if (s) x += s * Math.abs(sy); }
+    if (sx && !okX && !dy) { const s = side((o) => free(x + sx, y + o) && free(x, y + Math.sign(o))); if (s) y += s * ease(Math.abs(sx), (d) => free(x, y + s * d)); }
+    if (sy && !okY && !dx) { const s = side((o) => free(x + o, y + sy) && free(x + Math.sign(o), y)); if (s) x += s * ease(Math.abs(sy), (d) => free(x + s * d, y)); }
   }
   return { x, y };
 }
+/** Go no further sideways than there is room for. One pixel is known to be clear. */
+const ease = (far: number, clear: (d: number) => boolean): number => (clear(far) ? far : Math.min(far, 1));
 function side(test: (offset: number) => boolean): number {
   for (let o = 1; o <= CORNER; o++) { if (test(o)) return 1; if (test(-o)) return -1; }
   return 0;

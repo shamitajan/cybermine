@@ -47,6 +47,15 @@ test('following the compass on foot really arrives, from the dock and from every
     assert.ok(Math.hypot(goal.x - x, goal.y - y) <= 14, `lost on the way to ${b.id}, ${Math.round(last)}px left at ${Math.round(x)},${Math.round(y)}`);
   }
 });
+test('the compass has an answer everywhere the player can stand', () => {
+  const map = buildCollisionMap(), routes = new RouteFinder(map, WORLD_W, WORLD_H, CELL, POSTED), goal = placeOf('cipher');
+  routes.aim(goal.x, goal.y);
+  const seen = new Set<number>([PLAYER_START.y * WORLD_W + PLAYER_START.x]);
+  for (const i of seen) for (const d of [2, -2, 2 * WORLD_W, -2 * WORLD_W]) if (!seen.has(i + d) && !map.blocked(feetAt((i + d) % WORLD_W, Math.floor((i + d) / WORLD_W)))) seen.add(i + d);
+  assert.ok(seen.size > 100_000);
+  const lost = [...seen].filter((i) => !routes.from(i % WORLD_W, Math.floor(i / WORLD_W))).map((i) => `${i % WORLD_W},${Math.floor(i / WORLD_W)}`);
+  assert.deepEqual(lost, []);
+});
 test('scores add up and a replay never lowers a record', () => {
   assert.equal(explorationScore(new Set(['met:pip', 'seen:loom', 'briefed']), new Set(['plaza'])), 25);
   const low = { score: 50, max: 100, hints: 2, mistakes: 3 }, high = { score: 92, max: 100, hints: 0, mistakes: 0 };

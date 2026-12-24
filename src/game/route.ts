@@ -23,13 +23,13 @@ export class RouteFinder {
     for (let i = 0; i < this.open.length; i++) { const p = this.centre(i); this.open[i] = this.fits(p.x, p.y) ? 1 : 0; }
   }
   private centre(i: number): { x: number; y: number } { return { x: ((i % this.cols) + 0.5) * this.cell, y: (Math.floor(i / this.cols) + 0.9) * this.cell }; }
-  /** The nearest walkable cell to a point. */
-  private near(x: number, y: number): number {
+  /** The nearest cell to a point that will do. */
+  private near(x: number, y: number, will: (i: number) => boolean): number {
     let best = -1, d = Infinity;
     const cx = Math.floor(x / this.cell), cy = Math.floor((y - 1) / this.cell);
     for (let r = 0; r < 8 && best < 0; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
       const X = cx + i, Y = cy + j;
-      if (X < 0 || Y < 0 || X >= this.cols || Y >= this.rows || !this.open[Y * this.cols + X]) continue;
+      if (X < 0 || Y < 0 || X >= this.cols || Y >= this.rows || !will(Y * this.cols + X)) continue;
       const p = this.centre(Y * this.cols + X), e = Math.hypot(p.x - x, p.y - y);
       if (e < d) { d = e; best = Y * this.cols + X; }
     }
@@ -52,7 +52,7 @@ export class RouteFinder {
   }
   aim(x: number, y: number): void {
     this.goal = { x, y };
-    const dist = new Float64Array(this.open.length).fill(Infinity), start = this.near(x, y);
+    const dist = new Float64Array(this.open.length).fill(Infinity), start = this.near(x, y, (i) => !!this.open[i]);
     this.dist = dist;
     if (start < 0) return;
     dist[start] = 0;
@@ -66,13 +66,15 @@ export class RouteFinder {
   }
   /** Direction to walk and distance left in pixels, or null when there is no way there. */
   from(x: number, y: number): { dx: number; dy: number; distance: number } | null {
-    if (!this.dist) return null;
-    let i = this.near(x, y);
-    if (i < 0 || this.dist[i] === Infinity) return null;
-    const direct = { dx: this.goal.x - x, dy: this.goal.y - y }, distance = Math.max(this.dist[i]! * this.cell, Math.hypot(direct.dx, direct.dy));
+    const { dist } = this;
+    if (!dist) return null;
+    // The very nearest cell can be a pocket with no way out, though the player beside it is free to go.
+    let i = this.near(x, y, (n) => dist[n]! < Infinity);
+    if (i < 0) return null;
+    const direct = { dx: this.goal.x - x, dy: this.goal.y - y }, distance = Math.max(dist[i]! * this.cell, Math.hypot(direct.dx, direct.dy));
     for (let k = 0; k < LOOKAHEAD; k++) {
       let next = i;
-      for (const [n] of this.around(i)) if (this.dist[n]! < this.dist[next]!) next = n;
+      for (const [n] of this.around(i)) if (dist[n]! < dist[next]!) next = n;
       if (next === i) return { ...direct, distance };
       // Never aim through a wall: stop at the last cell in plain sight.
       if (k > 0 && !this.sees(x, y, this.centre(next))) break;

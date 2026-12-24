@@ -46,3 +46,15 @@ test('nobody is standing inside something solid', () => {
   const m = buildCollisionMap();
   for (const n of NPCS) assert.ok(!m.blocked(feetAt(n.x, n.y)), `${n.id} is stuck`);
 });
+test('easing round a person never pushes the player inside the lamp beside them', () => {
+  const lamp = { x: 40, y: 40, w: 6, h: 5 }, map = new CollisionMap(Array(12).fill('............'), 8, [lamp]), away = [[0, -1], [0, 1], [1, 0], [-1, 0]] as const;
+  for (const [dx, dy] of away) for (let gx = -22; gx <= 22; gx += 1.7) for (let gy = -16; gy <= 16; gy += 1.3) {
+    const person = { x: lamp.x + gx, y: lamp.y + gy, w: 11, h: 6 };
+    for (let x = 22; x < 54; x += 1.1) for (let y = 28; y < 52; y += 0.9) {
+      const from = { x, y, w: 11, h: 6 };
+      if (map.blocked(from, [person])) continue;
+      const to = slide(map, from, dx * 2, dy * 2, [person]);
+      assert.equal(map.blocked({ ...from, ...to }, [person]), false, `from ${x.toFixed(1)},${y.toFixed(1)} going ${dx},${dy}, person at ${person.x.toFixed(1)},${person.y.toFixed(1)}`);
+    }
+  }
+});
