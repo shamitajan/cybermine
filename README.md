@@ -6,7 +6,7 @@
 
 CYBERMINE is a pixel-art adventure game about cybersecurity. You are the newest investigator at CYBERMINE. At 02:47 this morning, someone calling themselves CAVE-IN sealed six buildings and turned the island's systems against it. Walk the island, question the keepers, and work out how it happened.
 
-**Version 1.0.0 is the complete game:** six cases, one story from the opening to the ending, original music and sound, and 14 commendations to earn. It takes a keyboard and mouse or a touch screen, and there is nothing to install. See [what is in it](CHANGELOG.md).
+Six cases, one story from the opening to the ending, and 14 commendations to earn. It takes a keyboard and mouse or a touch screen, and there is nothing to install. The game is actively being improved. 
 
 ![The CYBERMINE title screen over the island](docs/screenshot.png)
 
@@ -44,52 +44,9 @@ On a touch screen, slide a thumb to walk, slide it further to run, and tap to do
 
 Progress and settings are saved in your browser, on this device only. Clearing the site's data erases them.
 
-### Browsers
-
-| | |
-| --- | --- |
-| Chromium (the engine in Chrome, Edge and Brave), Firefox, WebKit (the engine in Safari) | Every case is played by automated tests in each |
-| Touch screens, upright and on their side | Tested at phone sizes in the same three engines |
-| Safari itself, and real phones and tablets | Expected to work, but not yet tried by hand |
-
-It needs JavaScript and a browser from the last three years or so. On an iPhone or iPad, the silent switch also silences the game.
-
 ## Develop
 
-**Technology:** TypeScript, Phaser 3 (the world), React (the interface), Vite (development and builds) and CSS. There is no backend, no account and nothing to configure: the game needs no environment variables or keys.
-
-### In GitHub Codespaces (preferred)
-
-Choose **Code > Codespaces > Create codespace on main**. The container installs everything, including the test browser, starts the game and opens a preview.
-
-If your Codespace is older than the latest version, update it with `git pull && npm ci`, then restart `npm run dev`. The title screen shows the version you are playing.
-
-### On your own computer
-
-You need Git and Node.js 22.18 or newer.
-
-```sh
-git clone https://github.com/shamitajan/cybermine.git
-cd cybermine
-npm ci
-npx playwright install chromium firefox webkit   # only needed for the browser tests
-npm run dev                       # then open http://localhost:5173
-```
-
-### Commands
-
-| Command | |
-| --- | --- |
-| `npm run dev` | Run the game, reloading as you edit |
-| `npm run check` | Types, lint, unit tests and production build |
-| `npm test` | Unit tests only |
-| `npm run test:browser` | Play through the game in Chromium. Takes several minutes |
-| `npm run test:browsers` | The same in Firefox and WebKit |
-| `npm run lint` | Lint, including the rules that keep the architecture separate |
-| `npm run build`, `npm run preview` | Build into `dist/`, then serve that build |
-| `npm run art` | Redraw every sprite and the island |
-
-To run one browser test file: `npm run test:browser -- journey`. To use a Chromium you already have, set `CHROMIUM_PATH` to its executable.
+**Technology:** TypeScript, Phaser 3 (the world), React (the interface), Vite (development and builds) and CSS. 
 
 ### Project structure
 
@@ -107,9 +64,7 @@ To run one browser test file: `npm run test:browser -- journey`. To use a Chromi
 
 ### Deployment
 
-The live game is at **https://cybermine-theta.vercel.app**. Vercel is connected to this repository and publishes every push to `main` automatically. It does not wait for the GitHub checks, so run `npm run check` and the browser tests before you push.
-
-`.github/workflows/pages.yml` is an unused alternative that would publish to GitHub Pages, only from `main` and only after every check passes. It is started by hand and has never been run.
+The live game is at **https://cybermine-theta.vercel.app**.
 
 ### More
 
@@ -117,7 +72,6 @@ The live game is at **https://cybermine-theta.vercel.app**. Vercel is connected 
 - [Reporting a security problem](SECURITY.md)
 - [Architecture](docs/ARCHITECTURE.md), [art direction](docs/ART.md), [roadmap](docs/ROADMAP.md), [changelog](CHANGELOG.md) and [release checklist](docs/RELEASE.md)
 
-Security content is simulated and never touches a real system.
 
 ## Credits
 
