@@ -93,9 +93,9 @@ export async function followCompass(page: Page, label: string) {
   };
   await page.keyboard.down('Shift');
   await expect.poll(async () => {
-    const { prompt, nav } = await read(page), there = prompt?.label.includes(label) ?? false;
+    const { prompt, nav, position, destination } = await read(page), there = prompt?.label.includes(label) ?? false;
     await hold(there || nav?.bearing == null ? [] : heading(nav.bearing));
-    return there;
+    return there || { destination, position, nav };
   }, { timeout: 75_000, intervals: [50] }).toBe(true);
   await page.keyboard.up('Shift');
   await expect(page.locator('.prompt')).toContainText(label);
@@ -106,8 +106,17 @@ export async function use(page: Page, label: string) {
   await page.keyboard.press('e');
   await opened(page);
 }
-/** Instruments open with a quarter-second animation. A press and release on either side of one of its steps land on different things, so wait for it to end. */
-export const opened = (page: Page) => page.waitForFunction(() => [...document.querySelectorAll('.terminal')].every((e) => e.getAnimations().every((a) => a.playState === 'finished')));
+/** Choose where to go on the field map, by mouse, and fold it away again. */
+export async function chooseOnMap(page: Page, id: string) {
+  await page.keyboard.press('m');
+  await expect(page.locator('.map')).toBeVisible();
+  await opened(page);
+  await page.locator(`.pin[data-place=${id}]`).click();
+  expect((await read(page)).destination).toBe(id);
+  await page.keyboard.press('m');
+}
+/** Instruments and the map open with a quarter-second animation. A press and release on either side of one of its steps land on different things, so wait for it to end. */
+export const opened = (page: Page) => page.waitForFunction(() => [...document.querySelectorAll('.terminal, .map')].every((e) => e.getAnimations().every((a) => a.playState === 'finished')));
 /** Through the door and its introduction, by keyboard alone. The way in is always the first thing selected. */
 export async function goInside(page: Page, room: string, key = 'e') {
   const name = roomById(room as RoomId).name, intro = page.getByRole('dialog', { name });

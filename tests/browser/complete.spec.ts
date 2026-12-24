@@ -9,7 +9,7 @@ import { AREA_NAMES, CELL, NPCS, OBJECTS, WORLD_H, WORLD_W, type RoomId } from '
 import { sector } from '../../src/core/navigation.ts';
 import { RouteFinder } from '../../src/game/route.ts';
 import { POSTED, buildCollisionMap } from '../../src/game/solids.ts';
-import { finishTalking, followCompass, go, goInside, heading, mode, newPlayer, read, test, use } from './helpers.ts';
+import { chooseOnMap, finishTalking, followCompass, go, goInside, heading, mode, newPlayer, read, test, use } from './helpers.ts';
 
 /**
  * The whole game, as one player would meet it: nothing saved, nothing skipped, and only the keys and buttons a player has.
@@ -387,9 +387,7 @@ test('the whole game, from a new save to the ending and after', async ({ page },
   await expect(page.getByRole('dialog')).toHaveCount(0);
 
   // The first case again, this time without a slip or a hint. Only the better result counts.
-  await page.keyboard.press('m');
-  await page.locator('.pin[data-place=inbox]').click();
-  await page.keyboard.press('m');
+  await chooseOnMap(page, 'inbox');
   await followCompass(page, 'The Inbox');
   await goInside(page, 'inbox');
   await expect(page.locator('.strip')).toContainText('Case closed');
@@ -443,9 +441,7 @@ test('a new player can explore before the first case: everyone, everything, ever
   await examineEverything(page);
   await log(page, info, 'examined all twelve objects', '21-seen');
   for (const r of ROOMS.slice(1)) {
-    await page.keyboard.press('m');
-    await page.locator(`.pin[data-place=${r.id}]`).click();
-    await page.keyboard.press('m');
+    await chooseOnMap(page, r.id);
     await followCompass(page, r.name);
     await page.keyboard.press('e');
     await expect(page.getByRole('dialog', { name: r.name })).toContainText('Sealed by CAVE-IN');

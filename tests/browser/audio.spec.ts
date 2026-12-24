@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import { ROOMS } from '../../src/content/rooms.ts';
 import { BUILDINGS, type RoomId } from '../../src/content/world.ts';
 import type { AudioReport } from '../../src/audio/sound.ts';
-import { finishTalking, followCompass, go, goInside, mode, newPlayer, read, resumeAt, test, use } from './helpers.ts';
+import { finishTalking, followCompass, go, goInside, mode, newPlayer, opened, read, resumeAt, test, use } from './helpers.ts';
 
 const audio = (page: Page): Promise<AudioReport> => page.evaluate(() => (window as unknown as { cybermine: { audio(): AudioReport } }).cybermine.audio());
 const track = (page: Page, name: string | null) => expect.poll(async () => (await audio(page)).track, { timeout: 10_000 }).toBe(name);
@@ -104,6 +104,7 @@ test('pausing stops the music and it carries on after, and the map only turns it
   await sounded(page, 'unfold');
   await expect.poll(async () => (await audio(page)).levels.duck).toBeLessThan(0.7);
   expect((await audio(page)).track).toBe('overworld');
+  await opened(page);
   await page.locator('.pin[data-place=network]').click();
   await sounded(page, 'pin');
   await page.keyboard.press('m');
