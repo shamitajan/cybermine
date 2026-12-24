@@ -25,6 +25,8 @@ export interface GameState {
   panel: string | null;
   /** The case that has just been closed, while its ending plays. */
   closing: { id: RoomId; result: Result } | null;
+  /** The last page of the story, after the victory. */
+  epilogue: boolean;
   /** True while walking through a door, so nothing else can happen. */
   busy: boolean;
   prompt: Prompt | null;
@@ -49,7 +51,7 @@ export interface GameState {
 }
 
 const saved = loadSave();
-const QUIET = { overlay: null, dialogue: null, room: null, panel: null, closing: null, busy: false, spot: null, prompt: null, nav: null, area: null } as const;
+const QUIET = { overlay: null, dialogue: null, room: null, panel: null, closing: null, epilogue: false, busy: false, spot: null, prompt: null, nav: null, area: null } as const;
 let state: GameState = {
   mode: 'loading', place: 'island', ...QUIET, caption: null, toasts: [],
   flags: new Set(saved.flags), areas: new Set(saved.areas), achievements: new Set(saved.achievements), results: saved.results, cases: saved.cases,
@@ -86,7 +88,7 @@ export const quieten = (): void => setState({ ...QUIET });
 // --- Progress -------------------------------------------------------------
 
 /** True when the player should be able to walk. */
-export const worldHasFocus = (): boolean => state.mode === 'play' && !state.dialogue && !state.room && !state.overlay && !state.panel && !state.closing && !state.busy;
+export const worldHasFocus = (): boolean => state.mode === 'play' && !state.dialogue && !state.room && !state.overlay && !state.panel && !state.closing && !state.epilogue && !state.busy;
 
 let toastId = 0;
 export function toast(icon: string, title: string, text: string): void {

@@ -84,7 +84,7 @@ test('Case 05 plays from the door to the key', async ({ page }) => {
   await expect(end).toContainText('180/200');
   await end.getByRole('button', { name: 'Take the key' }).click();
   await expect(page.locator('.toasts')).toContainText('Case 06 unlocked');
-  await expect(page.locator('.toasts')).toContainText('still being built');
+  await expect(page.locator('.toasts')).toContainText('The AI Vault is open in Vault Crag');
   expect((await read(page)).flags).toContain('solved:evidence');
 
   await go(page, AT.rightUp, AT.right, AT.hall, [184, 212]);

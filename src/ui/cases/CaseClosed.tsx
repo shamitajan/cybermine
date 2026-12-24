@@ -14,7 +14,8 @@ export function CaseClosed({ id, result }: { id: RoomId; result: Result }) {
   useEffect(() => { emit('sound', 'solve'); }, []);
   const finish = () => {
     setState({ closing: null });
-    if (next) toast('mark-open.png', `Case ${next.number} unlocked`, next.built ? `${next.name} is open in ${AREA_NAMES[next.area]}.` : `${next.name} is still being built.`);
+    if (!next) { emit('finale:play'); return; }
+    toast('mark-open.png', `Case ${next.number} unlocked`, next.built ? `${next.name} is open in ${AREA_NAMES[next.area]}.` : `${next.name} is still being built.`);
   };
   return (
     <div className="veil ending">
@@ -32,7 +33,7 @@ export function CaseClosed({ id, result }: { id: RoomId; result: Result }) {
         {rank !== 'Gold' && <p className="again">You can go back in and work the case again. Your best result is kept.</p>}
         <h3>What you know now</h3>
         <ul>{lessons.map((l) => <li key={l}>{l}</li>)}</ul>
-        <button className="row" onClick={finish}>Take the key</button>
+        <button className="row" onClick={finish}>{closing.button ?? 'Take the key'}</button>
       </section>
     </div>
   );

@@ -17,6 +17,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'web', name: 'Nothing but net', how: 'Solve Case 03, The Web Trap.', earned: (p) => p.flags.has('solved:web') },
   { id: 'network', name: 'Not my cup of tea', how: 'Solve Case 04, The Network.', earned: (p) => p.flags.has('solved:network') },
   { id: 'evidence', name: 'About time', how: 'Solve Case 05, The Evidence Room.', earned: (p) => p.flags.has('solved:evidence') },
+  { id: 'vault', name: 'Reading, not obeying', how: 'Solve Case 06, The AI Vault.', earned: (p) => p.flags.has('solved:vault') },
   { id: 'steady', name: 'Steady hands', how: 'Close any case without a single mistake.', earned: (p) => Object.values(p.results).some((r) => r.mistakes === 0) },
   { id: 'unaided', name: 'No help needed', how: 'Close any case without asking for a hint.', earned: (p) => Object.values(p.results).some((r) => r.hints === 0) },
 ];

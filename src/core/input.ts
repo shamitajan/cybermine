@@ -31,6 +31,7 @@ function escape(): void {
   else if (s.overlay) setState({ overlay: null });
   else if (s.room) setState({ room: null });
   else if (s.panel) setState({ panel: null });
+  else if (s.epilogue) setState({ epilogue: false });
   else if (!s.dialogue && !s.closing) setState({ overlay: 'menu' });
 }
 /** Open a window, or close it if it is already open. Never interrupts a conversation or an instrument. */

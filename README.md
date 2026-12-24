@@ -4,11 +4,11 @@
 
 CYBERMINE is a pixel-art adventure game about cybersecurity. You are the newest investigator at CYBERMINE. At 02:47 this morning, someone calling themselves CAVE-IN sealed six buildings and turned the island's systems against it. Walk the island, question the keepers, and work out how it happened.
 
-> **Status:** Stage 7. The island and the first five cases are playable from start to finish. The last one, the AI Vault, follows; see the [roadmap](docs/ROADMAP.md).
+> **Status:** Stage 8. All six cases and the ending are playable from start to finish. Music, fuller sound, wider browser testing and a public address come next; see the [roadmap](docs/ROADMAP.md).
 
 ![The CYBERMINE title screen over the island](docs/screenshot.png)
 
-## The cases so far
+## The cases
 
 | | |
 | --- | --- |
@@ -20,6 +20,8 @@ CYBERMINE is a pixel-art adventure game about cybersecurity. You are the newest 
 | **Case 04, The Network.** Tune out an hour of honest traffic, find the machine that calls home every minute, and work out which one it really is. | Network logs, ports, DNS, the TCP handshake, beaconing, borrowed addresses, and why you pull the cable but leave the power on. The traffic is invented and no connection is ever made. |
 | ![Wren's archive, with a great stopped clock, a clock bench, a memory cabinet and a story board](docs/case-05.png) | ![The story board, with eight picture cards in the order the attack happened](docs/case-05-board.png) |
 | **Case 05, The Evidence Room.** Three clocks were tampered with. Put them right, match each event to the program behind it, then tell the whole attack in order and name the way in. | Timestamps, clock tampering, system logs, memory evidence, process trees, false file dates, chain of custody, and why the first event is not always the point of compromise. |
+| ![The AI Vault, with LODE's great red eye on the far wall](docs/case-06.png) | ![The last gate, with CAVE-IN's messages arriving line by line](docs/case-06-gate.png) |
+| **Case 06, The AI Vault.** Sort everything an assistant can see by how far it should be trusted, find what is speaking for it, then hold the last gate against three waves of attacks. | Direct and indirect prompt injection, instruction hierarchy, poisoned memory, hidden and encoded orders, data leaks, least privilege, and why blocking honest people is a failure too. The assistant is a scripted puppet: no AI model is run. |
 
 ## Play
 

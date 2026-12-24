@@ -5,6 +5,7 @@ import { CasePanel } from './cases/CasePanel.tsx';
 import { CaseFile } from './CaseFile.tsx';
 import { Compass } from './Compass.tsx';
 import { DialogueBox } from './DialogueBox.tsx';
+import { Epilogue } from './Epilogue.tsx';
 import { FieldMap } from './FieldMap.tsx';
 import { AreaBanner, InteractPrompt, MissionPanel, RoomStrip, Toasts } from './Hud.tsx';
 import { PauseMenu } from './PauseMenu.tsx';
@@ -17,7 +18,7 @@ const MARKS = { '--mark-lock': mark('mark-lock.png'), '--mark-open': mark('mark-
 
 export function App() {
   const mode = useGame((s) => s.mode), overlay = useGame((s) => s.overlay), room = useGame((s) => s.room);
-  const inside = useGame((s) => s.place !== 'island'), panel = useGame((s) => s.panel), closing = useGame((s) => s.closing);
+  const inside = useGame((s) => s.place !== 'island'), panel = useGame((s) => s.panel), closing = useGame((s) => s.closing), epilogue = useGame((s) => s.epilogue);
   const talking = useGame((s) => s.dialogue !== null), scale = useGame((s) => s.scale);
   const { shown, leaving } = useLeaving(overlay);
   return (
@@ -29,10 +30,11 @@ export function App() {
         {inside ? <RoomStrip /> : <MissionPanel />}
         <Compass />
         <AreaBanner />
-        {!talking && !room && !overlay && !panel && !closing && <InteractPrompt />}
+        {!talking && !room && !overlay && !panel && !closing && !epilogue && <InteractPrompt />}
         {talking && <DialogueBox />}
         {room && <RoomDoor id={room} />}
         {panel && <CasePanel panel={panel} />}
+        {epilogue && <Epilogue />}
         {closing && <CaseClosed {...closing} />}
         {shown && <div className={`veil ${leaving ? 'leaving' : ''}`} inert={leaving}>
           {shown === 'menu' && <PauseMenu />}

@@ -259,7 +259,7 @@ function evidence(): Canvas {
   return c.outline();
 }
 
-function vault(): Canvas {
+function vault(k: Ramp = P.breach): Canvas {
   const c = new Canvas(152, 128), B = 126, cx = 76;
   // Rock surround
   for (let y = 8; y < 128; y++) for (let x = 0; x < 152; x++) {
@@ -268,8 +268,8 @@ function vault(): Canvas {
     const st = noise(x / 5, y / 14, 12); let v = st > 0.62 ? 2 : st > 0.36 ? 1 : 0; if (arch > 0.86 && y < 60) v += 2; if (x < 40 && v < 2) v++;
     c.px(x, y, P.slate[Math.min(4, v) as 0]);
   }
-  crystalShape(c, 18, B, 14, 32, P.breach); crystalShape(c, 29, B, 10, 20, P.purple); crystalShape(c, 134, B, 14, 36, P.breach); crystalShape(c, 122, B, 10, 18, P.purple);
-  crystalShape(c, 38, 34, 9, 20, P.purple); crystalShape(c, 112, 32, 11, 24, P.breach);
+  crystalShape(c, 18, B, 14, 32, k); crystalShape(c, 29, B, 10, 20, P.purple); crystalShape(c, 134, B, 14, 36, k); crystalShape(c, 122, B, 10, 18, P.purple);
+  crystalShape(c, 38, 34, 9, 20, P.purple); crystalShape(c, 112, 32, 11, 24, k);
   // Frame
   const vy = B - 42;
   c.ellipse(cx, vy, 45, 45, INK); c.ellipse(cx, vy, 43, 43, P.stone[1]); c.ellipse(cx - 1, vy - 1, 41, 41, P.stone[2]);
@@ -277,7 +277,7 @@ function vault(): Canvas {
   c.ellipse(cx, vy, 33, 33, INK); c.ellipse(cx, vy, 31, 31, P.night[2]); c.ellipse(cx - 2, vy - 2, 28, 28, P.night[3]); c.ellipse(cx, vy, 25, 25, P.night[1]);
   for (let i = 0; i < 24; i++) { const a = (i * Math.PI) / 12; c.line(cx + Math.cos(a) * 27, vy + Math.sin(a) * 27, cx + Math.cos(a) * 30, vy + Math.sin(a) * 30, P.night[4]); }
   // The corrupted eye of LODE
-  c.ellipse(cx, vy, 19, 12, P.breach[0]); c.ellipse(cx, vy, 17, 10, P.breach[1]); c.ellipse(cx, vy, 10, 10, P.breach[2]); c.ellipse(cx, vy, 7, 7, P.breach[3]); c.rect(cx - 1, vy - 8, 3, 17, INK); c.rect(cx - 5, vy - 5, 2, 3, P.white);
+  c.ellipse(cx, vy, 19, 12, k[0]); c.ellipse(cx, vy, 17, 10, k[1]); c.ellipse(cx, vy, 10, 10, k[2]); c.ellipse(cx, vy, 7, 7, k[3]); c.rect(cx - 1, vy - 8, 3, 17, INK); c.rect(cx - 5, vy - 5, 2, 3, P.white);
   // Threshold
   c.rect(cx - 30, B - 7, 61, 7, INK); c.rect(cx - 29, B - 6, 59, 6, P.stone[2]); c.rect(cx - 29, B - 6, 59, 1, P.stone[4]);
   for (let i = 0; i < 8; i++) c.poly([[cx - 27 + i * 7, B - 1], [cx - 24 + i * 7, B - 1], [cx - 21 + i * 7, B - 4], [cx - 24 + i * 7, B - 4]], P.amber[2]);
@@ -286,4 +286,4 @@ function vault(): Canvas {
   return c.outline();
 }
 
-export const buildings: Record<string, () => Canvas> = { hq, inbox, cipher, web, network, evidence, vault };
+export const buildings: Record<string, () => Canvas> = { hq, inbox, cipher, web, network, evidence, vault: () => vault(), 'vault-well': () => vault(P.crystal) };

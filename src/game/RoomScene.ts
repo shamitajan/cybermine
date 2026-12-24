@@ -41,7 +41,7 @@ export class RoomScene extends Phaser.Scene {
     this.scale.on('resize', fit);
     cam.fadeIn(FADE, 21, 19, 43);
 
-    const off = [on('room:exit', () => this.leave()), on('world:interact', () => this.explorer.current?.use()), subscribe(changing)];
+    const off = [on('room:exit', () => this.leave()), on('finale:play', () => this.leave('finale:start')), on('world:interact', () => this.explorer.current?.use()), subscribe(changing)];
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { off.forEach((f) => f()); this.scale.off('resize', fit); });
     setState({ place: id, busy: false, area: null, nav: null });
     if (!getState().flags.has(arrivedFlag(id))) converse(arrival, [arrivedFlag(id)]);
@@ -67,7 +67,13 @@ export class RoomScene extends Phaser.Scene {
       const s = this.add.sprite(o.x, o.y - (o.lift ?? 0) + 1, 'atlas', o.sprite).setOrigin(0.5, 1).setDepth(o.lift ? layout.floor.y - 1 : o.y);
       const anim = o.sprite.replace(/-0$/, '');
       if (this.anims.exists(anim)) s.play(anim);
-      if (sprite) live.push(() => { const f = sprite(o.id, getState().cases[id]); if (f && s.frame.name !== f) s.setFrame(f); });
+      if (sprite) live.push(() => {
+        const f = sprite(o.id, getState().cases[id]);
+        if (!f) return;
+        const moving = f.replace(/-0$/, '');
+        if (this.anims.exists(moving)) { if (s.anims.getName() !== moving) s.play(moving); }
+        else if (s.frame.name !== f) { s.stop(); s.setFrame(f); }
+      });
     }
     const all = () => live.forEach((f) => f());
     all();
@@ -98,13 +104,13 @@ export class RoomScene extends Phaser.Scene {
     }
     targets.push({ x: l.door.x, y: l.door.y, reach: 18, top: 34, mark: 'look', hint: () => 'door-open', prompt: () => ({ verb: 'Leave for', label: AREA_NAMES[roomById(id).area] }), use: () => this.leave() });
   }
-  private leave(): void {
+  private leave(then: 'room:left' | 'finale:start' = 'room:left'): void {
     if (getState().busy) return;
     emit('sound', 'open');
     setState({ busy: true, prompt: null });
     const cam = this.cameras.main;
     cam.fadeOut(FADE, 21, 19, 43);
-    cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => { emit('room:left'); this.scene.stop(); });
+    cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => { emit(then); this.scene.stop(); });
   }
   /** Rooms sit in the middle of the screen, and scroll only when the screen is too small for them. */
   private frame(): void {

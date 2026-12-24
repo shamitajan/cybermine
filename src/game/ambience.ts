@@ -10,6 +10,9 @@ export class Ambience {
   private readonly scene: Phaser.Scene;
   private readonly foam: Phaser.GameObjects.Image[];
   private readonly heart: Phaser.GameObjects.Image;
+  private eye!: Phaser.GameObjects.Image;
+  /** True once LODE is safe: the red goes out of the island. */
+  private calm = false;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
@@ -20,6 +23,12 @@ export class Ambience {
     this.wildlife();
   }
 
+  settle(calm: boolean): void {
+    if (calm === this.calm) return;
+    this.calm = calm;
+    this.heart.setTint(0x8af0d0);
+    this.eye.setTint(calm ? 0x8af0d0 : 0xe23d74);
+  }
   private glow(x: number, y: number, tint: number, scale: number, alpha: number): Phaser.GameObjects.Image {
     const g = this.scene.add.image(x, y, 'atlas', 'glow').setTint(tint).setScale(scale).setAlpha(alpha).setDepth(80000).setBlendMode(Phaser.BlendModes.ADD);
     this.scene.tweens.add({ targets: g, alpha: alpha * 0.55, duration: 1300 + Math.random() * 700, yoyo: true, repeat: -1, ease: 'Stepped', easeParams: [4] });
@@ -32,7 +41,7 @@ export class Ambience {
       if (d.sprite === 'cluster') this.glow(d.x, d.y - 14, 0xe23d74, 0.9, 0.35);
     }
     const v = at('vault'), n = at('network'), i = at('inbox');
-    this.glow(v.x, v.y - 42, 0xe23d74, 1.5, 0.6);
+    this.eye = this.glow(v.x, v.y - 42, 0xe23d74, 1.5, 0.6);
     const beacon = this.glow(n.x + 50, n.y - 142, 0xe23d74, 0.5, 1);
     this.scene.time.addEvent({ delay: 700, loop: true, callback: () => beacon.setVisible(!beacon.visible) });
     this.scene.time.addEvent({ delay: 620, loop: true, callback: () => {
@@ -41,9 +50,10 @@ export class Ambience {
     } });
     // The Heartstone stutters red: the breach is still inside it.
     this.scene.time.addEvent({ delay: 3400, loop: true, callback: () => {
+      if (this.calm) return;
       this.heart.setTint(0xe23d74);
       this.scene.time.delayedCall(160, () => this.heart.setTint(0x8af0d0));
-      this.scene.time.delayedCall(260, () => this.heart.setTint(0xe23d74));
+      this.scene.time.delayedCall(260, () => { if (!this.calm) this.heart.setTint(0xe23d74); });
       this.scene.time.delayedCall(330, () => this.heart.setTint(0x8af0d0));
     } });
   }

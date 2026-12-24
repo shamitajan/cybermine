@@ -274,6 +274,82 @@ function bookcart(): Canvas { const c = new Canvas(46, 40); c.rect(5, 13, 36, 4,
 function paperstack(): Canvas { const c = new Canvas(44, 34); const pile = (x: number, base: number, n: number, w: number) => { for (let i = 0; i < n; i++) { const y = base - i * 3, dx = Math.round(hash(i, x) * 3); c.rect(x + dx, y, w, 3, i % 4 === 2 ? P.brick[3] : P.white); c.rect(x + dx, y + 2, w, 1, P.cream[1]); } }; pile(4, 26, 7, 16); pile(22, 28, 4, 17); c.rect(25, 13, 11, 6, P.amber[2]); c.rect(25, 13, 11, 1, P.amber[4]); c.rect(28, 9, 5, 4, P.wood[2]); return c.outline(); }
 function amberleaf(): Canvas { const c = new Canvas(6, 5); c.rect(1, 1, 4, 2, P.amber[2]); c.px(2, 0, P.amber[3]); c.px(3, 3, P.amber[1]); c.px(1, 1, P.amber[4]); return c; }
 
+export function vaultRoom(l: RoomLayout): Canvas {
+  const H = 74, c = shell(l, H, P.stone), f = l.floor, top = f.y - H, cx = 184, cy = f.y + 66;
+  // Steel floor plates, with rings of light spreading from where LODE looks
+  for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) {
+    const X = f.x + x, Y = f.y + y, r = Math.hypot((X - cx) / 1.5, Y - cy), seam = x % 28 === 0 || y % 22 === 0, stud = (x % 28 === 3 || x % 28 === 25) && (y % 22 === 3 || y % 22 === 19), h = hash(Math.floor(x / 28), Math.floor(y / 22), 61);
+    const ring = Math.abs(r - 30) < 1.2 || Math.abs(r - 58) < 1.2;
+    c.px(X, Y, ring ? P.purple[3] : r < 29 ? (r > 25 ? P.night[2] : (x + y) % 4 === 0 ? P.night[4] : P.night[3]) : stud ? P.slate[4] : seam ? P.night[2] : y % 22 === 1 ? P.slate[2] : h > 0.6 ? P.slate[1] : P.slate[0]);
+  }
+  // Ribbed steel wall, vaulted at the middle
+  for (let y = 0; y < H; y++) for (let x = 0; x < f.w; x++) {
+    const rib = x % 24, v = rib === 0 ? 0 : rib === 1 ? 3 : rib > 21 ? 0 : y > 54 ? 0 : 1; c.px(f.x + x, top + y, (y === 54 ? P.slate[3] : P.slate[v as 0]));
+    if (rib === 12 && y % 13 === 6) { c.px(f.x + x, top + y, P.slate[3]); c.px(f.x + x + 1, top + y + 1, P.night[1]); }
+  }
+  c.rect(f.x, top, f.w, 5, P.stone[1]); c.rect(f.x, top + 4, f.w, 1, P.stone[0]); c.rect(f.x, top, f.w, 1, P.stone[3]); c.rect(f.x, f.y, f.w, 4, INK, 90);
+  for (let i = 0; i < f.w; i += 12) c.poly([[f.x + i, top + H - 1], [f.x + i + 5, top + H - 1], [f.x + i + 9, top + H - 5], [f.x + i + 4, top + H - 5]], P.amber[2]);
+  // The niche the eye sits in, with bundles of cable feeding it
+  for (let i = 0; i < 5; i++) for (const s of [-1, 1]) { const x0 = cx + s * (54 + i * 3), k = [P.crystal, P.purple, P.amber, P.breach, P.blue][i]!; c.rect(x0, top + 5, 2, 20 + i * 7, k[1]); c.rect(x0, top + 5, 1, 20 + i * 7, k[2]); c.line(x0, top + 25 + i * 7, cx + s * 40, top + 38 + i * 4, k[1]); c.line(x0, top + 24 + i * 7, cx + s * 40, top + 37 + i * 4, k[2]); }
+  c.ellipse(cx, top + 37, 50, 37, INK); c.ellipse(cx, top + 37, 48, 35, P.stone[1]); c.ellipse(cx - 1, top + 36, 46, 33, P.stone[2]); c.ellipse(cx, top + 37, 42, 30, P.night[0]);
+  for (let i = 0; i < 20; i++) { const a = (i / 20) * Math.PI * 2, x = Math.round(cx + Math.cos(a) * 45), y = Math.round(top + 37 + Math.sin(a) * 32); c.rect(x - 1, y - 1, 3, 3, P.stone[0]); c.px(x - 1, y - 1, P.stone[4]); }
+  // Drawer fronts climbing the right-hand wall, and gauges on the left
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 7; i++) { const x = 266 + i * 11, y = top + 9 + j * 10; c.rect(x, y, 10, 9, INK); c.rect(x + 1, y + 1, 8, 7, P.stone[1]); c.rect(x + 1, y + 1, 8, 1, P.stone[3]); c.rect(x + 3, y + 5, 4, 1, P.amber[2]); c.px(x + 7, y + 3, P.crystal[3]); }
+  for (const [x, a] of [[96, 0.7], [116, 2.4]] as const) { c.ellipse(x, top + 20, 8, 8, INK); c.ellipse(x, top + 20, 7, 7, P.amber[2]); c.ellipse(x, top + 20, 5, 5, P.white); c.line(x, top + 20, x + Math.cos(a) * 4, top + 20 - Math.sin(a) * 4, P.breach[1]); }
+  c.rect(92, top + 34, 30, 4, INK); c.rect(92, top + 35, 30, 2, P.crystal[1]); c.rect(92, top + 35, 18, 2, P.crystal[3]);
+  // Breach crystal pushing through the seams
+  for (const [x, y, w, h, k] of [[22, top + H, 9, 22, P.breach], [31, top + H, 7, 13, P.purple], [346, top + H, 9, 26, P.breach], [338, top + H, 6, 12, P.purple], [140, top + H - 1, 6, 11, P.breach], [229, top + H - 1, 6, 13, P.breach]] as const) crystalShape(c, x, y, w, h, k);
+  // Red veins creeping over the floor from the eye, and the cart's painted line
+  for (const [x0, dir, n] of [[150, -1, 52], [218, 1, 58], [168, -1, 26], [203, 1, 30]] as const) { let x = x0, y = f.y + 5; for (let i = 0; i < n; i++) { x += dir * (hash(i, x0, 62) > 0.35 ? 1 : 0); y += hash(i, x0, 63) > 0.45 ? 1 : 0; c.px(x, y, P.breach[2]); c.px(x, y + 1, P.breach[0]); if (i % 13 === 7) for (let j = 1; j < 6; j++) c.px(x + dir * j, y - (j >> 1), P.breach[1]); } }
+  for (let x = 62; x < 164; x += 6) c.rect(x, f.y + 121, 4, 1, P.red[2]);
+  exit(c, l, P.crystal); shadowUnder(c, l); return c;
+}
+/** LODE itself: a great lens in a ring of lamps. */
+export function lodeEye(f: number, well: boolean): Canvas {
+  const c = new Canvas(88, 66), cx = 44, cy = 33, k = well ? P.crystal : P.breach;
+  c.ellipse(cx, cy, 41, 30, INK); c.ellipse(cx, cy, 39, 28, P.night[1]);
+  for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2, on = (i + f * 2) % 4 < 2; c.rect(Math.round(cx + Math.cos(a) * 36) - 1, Math.round(cy + Math.sin(a) * 25) - 1, 2, 2, on ? k[3] : k[0]); }
+  // The white of the eye narrows when something else is looking out of it
+  const open = well ? 18 : 13; for (let x = -32; x <= 32; x++) { const h = Math.round(open * Math.cos((x / 33) * (Math.PI / 2))); c.rect(cx + x, cy - h, 1, h * 2 + 1, well ? P.white : P.breach[4]); c.px(cx + x, cy - h, well ? P.stone[2] : P.breach[1]); c.px(cx + x, cy + h, well ? P.stone[3] : P.breach[3]); }
+  const dx = well ? 0 : f ? 3 : -2, r = 13; for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const d = Math.hypot(x, y); if (d > r || Math.abs(y) > open * Math.cos(((x + dx) / 33) * (Math.PI / 2))) continue; const ray = Math.floor((Math.atan2(y, x) * 14) / Math.PI) & 1; c.px(cx + dx + x, cy + y, d > r - 1.2 ? INK : d < 5.5 ? INK : d < 7 ? k[4] : ray ? k[2] : k[1]); }
+  if (!well) c.rect(cx + dx - 1, cy - 9, 3, 19, INK);
+  c.rect(cx + dx - 7, cy - 7, 4, 3, P.white); c.px(cx + dx + 5, cy + 5, P.white);
+  if (!well) for (const [x, y] of [[-28, 2], [-24, 4], [27, -2], [23, 3]] as const) c.line(cx + x, cy + y, cx + x * 0.55, cy + y * 0.4, P.breach[2]);
+  return c;
+}
+/** CAVE-IN, as far as anyone has ever seen it: a stolen screen, wedged in breach crystal, winking. */
+export function caveIn(): Canvas {
+  const c = new Canvas(76, 50);
+  for (const [x, w, h, r] of [[8, 11, 25, P.purple], [18, 13, 38, P.breach], [58, 13, 40, P.breach], [68, 11, 24, P.purple], [30, 12, 46, P.breach], [47, 11, 43, P.purple]] as const) crystalShape(c, x, 47, w, h, r);
+  c.rect(15, 17, 46, 27, INK); c.rect(16, 18, 44, 25, P.night[2]); c.rect(16, 18, 44, 1, P.night[4]); c.rect(18, 20, 40, 21, '#2a0f33'); for (let y = 21; y < 41; y += 3) c.rect(18, y, 40, 1, P.breach[0]);
+  for (let i = 0; i < 5; i++) { c.rect(25 + i, 25 + i, 3, 2, P.breach[3]); c.rect(25 + i, 33 - i, 3, 2, P.breach[3]); } c.rect(40, 32, 11, 3, P.breach[3]);
+  for (const [x, w, h, r] of [[13, 8, 13, P.breach], [38, 7, 9, P.breach], [64, 8, 14, P.breach], [25, 6, 7, P.purple], [52, 6, 8, P.purple]] as const) crystalShape(c, x, 48, w, h, r);
+  return c.outline();
+}
+function charterplate(): Canvas { const c = new Canvas(46, 40); c.rect(2, 2, 42, 36, P.amber[1]); c.rect(2, 2, 42, 2, P.amber[4]); c.rect(2, 2, 1, 36, P.amber[3]); c.rect(5, 6, 36, 29, P.amber[2]); c.rect(5, 6, 36, 1, P.amber[1]); crystalShape(c, 23, 17, 7, 10, P.crystal); for (let i = 0; i < 5; i++) { const w = [26, 22, 28, 18, 24][i]!; c.rect(23 - w / 2, 20 + i * 3, w, 1, P.amber[0]); } for (const [x, y] of [[4, 4], [41, 4], [4, 35], [41, 35]] as const) c.px(x, y, INK); return c.outline(); }
+function logstand(): Canvas { const c = new Canvas(34, 46); c.rect(14, 24, 6, 16, P.stone[1]); c.rect(14, 24, 2, 16, P.stone[3]); c.rect(8, 39, 18, 4, P.stone[0]); c.rect(8, 39, 18, 1, P.stone[2]); c.poly([[3, 15], [30, 15], [28, 25], [5, 25]], P.purple[1]); c.poly([[5, 13], [16, 15], [16, 23], [6, 22]], P.white); c.poly([[17, 15], [28, 13], [27, 22], [17, 23]], P.cream[3]); for (let i = 0; i < 3; i++) { c.rect(8, 16 + i * 2, 6, 1, P.stone[0]); c.rect(19, 16 + i * 2, 6 - i, 1, P.stone[0]); } c.rect(22, 7, 2, 8, P.amber[2]); c.ellipse(23, 6, 3, 3, P.amber[3]); return c.outline(); }
+function keydrawers(shut: boolean): Canvas {
+  const c = new Canvas(88, 60); c.rect(3, 4, 82, 54, P.stone[1]); c.rect(3, 4, 82, 2, P.stone[4]); c.rect(80, 6, 5, 52, P.stone[0]);
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 6; i++) { const x = 6 + i * 12, y = 9 + j * 16, six = i === 5 && j === 0; c.rect(x, y, 11, 14, INK); c.rect(x + 1, y + 1, 9, 12, P.stone[2]); c.rect(x + 1, y + 1, 9, 1, P.stone[4]); c.rect(x + 3, y + 8, 5, 2, P.amber[2]); c.rect(x + 3, y + 8, 5, 1, P.amber[4]); c.rect(x + 4, y + 4, 3, 2, six && !shut ? P.breach[2] : P.crystal[3]); if (six && !shut) { c.rect(x + 1, y + 1, 9, 2, P.night[0]); c.rect(x, y + 3, 11, 12, INK); c.rect(x + 1, y + 4, 9, 10, P.stone[3]); c.rect(x + 1, y + 4, 9, 1, P.white); c.rect(x + 3, y + 10, 5, 2, P.amber[2]); c.rect(x + 4, y + 6, 3, 2, P.breach[3]); } }
+  c.rect(5, 55, 74, 3, P.stone[0]); return c.outline();
+}
+function ribbondesk(f: number): Canvas {
+  const c = new Canvas(82, 54); c.rect(4, 28, 74, 10, P.stone[2]); c.rect(4, 28, 74, 2, P.stone[4]); c.rect(6, 38, 70, 4, P.stone[0]); c.rect(8, 42, 7, 10, P.stone[1]); c.rect(67, 42, 7, 10, P.stone[1]);
+  // One long ribbon from reel to reel, all its colours mixed
+  for (const x of [13, 68]) { c.ellipse(x, 14, 9, 9, P.purple[1]); c.ellipse(x - 1, 13, 7, 7, P.purple[3]); c.ellipse(x, 14, 3, 3, INK); for (let i = 0; i < 3; i++) { const a = f * 0.5 + (i * Math.PI * 2) / 3; c.rect(Math.round(x + Math.cos(a) * 5), Math.round(14 + Math.sin(a) * 5), 2, 2, P.purple[0]); } }
+  c.rect(13, 21, 56, 6, P.white); c.rect(13, 26, 56, 1, P.cream[1]); [P.amber, P.breach, P.blue, P.crystal, P.breach, P.amber, P.blue].forEach((r, i) => c.rect(16 + i * 8 - f * 2, 23, 6, 2, r[2]));
+  // Three trays, one for each kind of thing
+  [P.amber, P.blue, P.jade].forEach((r, i) => { const x = 12 + i * 21; c.rect(x, 31, 17, 6, r[1]); c.rect(x + 1, 32, 15, 3, r[3]); c.rect(x + 4, 30, 9, 3, P.white); }); return c.outline();
+}
+function speakhorn(f: number): Canvas {
+  const c = new Canvas(66, 60); c.rect(5, 36, 56, 22, P.wood[2]); c.rect(5, 36, 56, 2, P.wood[4]); c.rect(9, 41, 48, 13, P.wood[1]); for (let i = 0; i < 5; i++) { c.rect(12 + i * 9, 44, 6, 6, INK); c.rect(13 + i * 9, 45, 4, 4, (i + f) % 3 ? P.crystal[2] : P.amber[3]); }
+  // A brass horn, big enough to put your head in
+  c.poly([[30, 34], [36, 34], [35, 24], [31, 24]], P.amber[1]); c.poly([[31, 26], [35, 26], [52, 6], [22, 2]], P.amber[2]); c.poly([[31, 26], [33, 26], [30, 4], [22, 2]], P.amber[3]); c.ellipse(37, 6, 17, 5, P.amber[1]); c.ellipse(36, 5, 16, 4, P.amber[4]); c.ellipse(37, 6, 13, 3, P.wood[0]);
+  if (f) for (const [x, y] of [[14, 6], [10, 12], [57, 9]] as const) { c.rect(x, y, 2, 4, P.crystal[3]); }
+  c.rect(8, 28, 9, 8, P.stone[2]); c.rect(8, 28, 9, 1, P.stone[4]); c.ellipse(12, 26, 3, 3, P.breach[2]); return c.outline();
+}
+function breachgrowth(f: number, grey: boolean): Canvas { const c = new Canvas(50, 48), a = grey ? P.stone : P.breach, b = grey ? P.slate : P.purple; crystalShape(c, 14, 44, 12, 26, b); crystalShape(c, 36, 44, 11, 22, a); crystalShape(c, 25, 45, 15, 41, a); crystalShape(c, 8, 45, 8, 13, a); crystalShape(c, 43, 45, 7, 12, b); if (f && !grey) { c.line(25, 8, 23, 38, P.breach[4]); c.line(36, 26, 35, 40, P.breach[4]); } return c.outline(); }
+
 function mailstation(f: number): Canvas {
   const c = new Canvas(74, 60);
   c.rect(4, 36, 66, 10, P.wood[3]); c.rect(4, 36, 66, 2, P.wood[4]); c.rect(6, 46, 62, 12, P.wood[2]); c.rect(9, 48, 18, 8, P.wood[1]); c.rect(47, 48, 18, 8, P.wood[1]); c.rect(16, 51, 4, 2, P.amber[3]); c.rect(54, 51, 4, 2, P.amber[3]);
@@ -313,8 +389,8 @@ export function wordLock(): Canvas { const c = new Canvas(52, 30); c.rect(14, 2,
 export function canister(): Canvas { const c = new Canvas(28, 48); c.rect(5, 8, 18, 32, P.blue[3]); c.rect(7, 8, 3, 32, P.blue[4]); c.rect(19, 8, 4, 32, P.blue[2]); c.rect(3, 3, 22, 8, P.amber[2]); c.rect(3, 3, 22, 2, P.amber[4]); c.rect(3, 38, 22, 7, P.amber[2]); c.rect(3, 38, 22, 1, P.amber[4]); envelope(c, 7, 19, 14, 10); return c.outline(); }
 
 export function furniture(): Record<string, Canvas> {
-  const o: Record<string, Canvas> = { cabinet: cabinet(), noticeboard: noticeboard(), doorlog: doorlog(), 'letters-0': letters(1), 'letters-1': letters(7), letter: letter(), workbench: workbench(), bookcase: bookcase(), bust: bust(), starchart: starchart(), tallclock: tallclock(), telescope: telescope(), keychest: keychest(false), 'keychest-open': keychest(true), threadreel: threadreel(), patternbook: patternbook(), passrack: passrack(), costumes: costumes(), silklamp: silklamp(), petal: petal(), namefile: namefile(), masterclock: masterclock(), portcard: portcard(), leaseboard: leaseboard(), teaurn: teaurn('calm'), 'teaurn-caught': teaurn('caught'), 'teaurn-cut': teaurn('cut'), ticketprinter: ticketprinter(), cablecoil: cablecoil(), crates: crates(), boxshelf: boxshelf(), notestand: notestand(), storyboard: storyboard(false), 'storyboard-told': storyboard(true), pagecase: pagecase(), bookcart: bookcart(), paperstack: paperstack(), amberleaf: amberleaf() };
-  for (const f of [0, 1]) { o[`mailstation-${f}`] = mailstation(f); o[`candles-${f}`] = candles(f); o[`bookdesk-${f}`] = bookdesk(f); o[`mendloom-${f}`] = mendloom(f); o[`cushions-${f}`] = cushions(f); o[`scopedesk-${f}`] = scopedesk(f); o[`dishrack-${f}`] = dishrack(f); o[`callbox-${f}`] = callbox(f); o[`mastbox-${f}`] = mastbox(f); o[`clockbench-${f}`] = clockbench(f); o[`memcase-${f}`] = memcase(f); o[`urntrolley-${f}`] = urntrolley(f); }
+  const o: Record<string, Canvas> = { cabinet: cabinet(), noticeboard: noticeboard(), doorlog: doorlog(), 'letters-0': letters(1), 'letters-1': letters(7), letter: letter(), workbench: workbench(), bookcase: bookcase(), bust: bust(), starchart: starchart(), tallclock: tallclock(), telescope: telescope(), keychest: keychest(false), 'keychest-open': keychest(true), threadreel: threadreel(), patternbook: patternbook(), passrack: passrack(), costumes: costumes(), silklamp: silklamp(), petal: petal(), namefile: namefile(), masterclock: masterclock(), portcard: portcard(), leaseboard: leaseboard(), teaurn: teaurn('calm'), 'teaurn-caught': teaurn('caught'), 'teaurn-cut': teaurn('cut'), ticketprinter: ticketprinter(), cablecoil: cablecoil(), crates: crates(), boxshelf: boxshelf(), notestand: notestand(), storyboard: storyboard(false), 'storyboard-told': storyboard(true), pagecase: pagecase(), bookcart: bookcart(), paperstack: paperstack(), amberleaf: amberleaf(), charterplate: charterplate(), logstand: logstand(), keydrawers: keydrawers(false), 'keydrawers-shut': keydrawers(true), 'breachgrowth-grey': breachgrowth(0, true) };
+  for (const f of [0, 1]) { o[`mailstation-${f}`] = mailstation(f); o[`candles-${f}`] = candles(f); o[`bookdesk-${f}`] = bookdesk(f); o[`mendloom-${f}`] = mendloom(f); o[`cushions-${f}`] = cushions(f); o[`scopedesk-${f}`] = scopedesk(f); o[`dishrack-${f}`] = dishrack(f); o[`callbox-${f}`] = callbox(f); o[`mastbox-${f}`] = mastbox(f); o[`clockbench-${f}`] = clockbench(f); o[`memcase-${f}`] = memcase(f); o[`urntrolley-${f}`] = urntrolley(f); o[`lodesick-${f}`] = lodeEye(f, false); o[`lodewell-${f}`] = lodeEye(f, true); o[`ribbondesk-${f}`] = ribbondesk(f); o[`speakhorn-${f}`] = speakhorn(f); o[`breachgrowth-${f}`] = breachgrowth(f, false); }
   for (const f of [0, 1, 2, 3]) { o[`conveyor-${f}`] = conveyor(f); o[`bigwheel-${f}`] = bigwheel(f); o[`greatweb-${f}`] = greatweb(f); }
   return o;
 }

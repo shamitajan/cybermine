@@ -15,6 +15,8 @@ export const CAST: Record<string, { name: string; role: string }> = {
   fen: { name: 'Fen', role: 'Groundskeeper' },
   dot: { name: 'Dot', role: 'Apprentice' },
   byte: { name: 'Byte', role: 'Cat' },
+  lode: { name: 'LODE', role: 'Assistant of the Vault' },
+  lodesick: { name: 'LODE', role: 'Not itself' },
   note: { name: '', role: '' },
   cavein: { name: 'CAVE-IN', role: 'Unknown' },
 };
@@ -54,6 +56,10 @@ export const NPC_SCRIPTS: Record<NpcId, Script> = {
         ...say('player', 'I\u2019ve spoken to all six. Strange mail, a tower that hums, a site that lies, a machine calling out, clocks that disagree. And LODE.'),
         ...say('chief', 'That\u2019s one attack, told six ways. You listen well.', 'Keep all of it in mind. Every one of those doors is a case, and you\u2019ve just met your witnesses.'),
       ],
+    },
+    {
+      when: (f) => f.has('solved:vault'),
+      lines: say('chief', 'Six doors, one night, and one investigator. I\u2019ve written the report. It says \u201cInvestigator\u201d on the front. I left out the \u201cjunior\u201d.', 'Patch followed CAVE-IN\u2019s last signal as far as it went. An empty room, a warm chair, and a line that\u2019s been cut from our side. They know we\u2019re here now.', 'Take the day off. That\u2019s an order, and it came from the right person.'),
     },
     {
       when: (f) => f.has('solved:evidence'),
@@ -182,6 +188,7 @@ export const NPC_SCRIPTS: Record<NpcId, Script> = {
         { label: 'Are you safe from it?', lines: say('bolt', 'I accept orders from one source. I am not clever. Tonight that is a feature.') },
       ],
     },
+    { when: (f) => f.has('solved:vault'), lines: say('bolt', 'DOOR STATUS: OPEN. FRIEND STATUS: RETURNED. I am allowed to say things like that now.', 'LODE read forty pages this morning. Three of them told it what to do. It told me about all three, and did none of them.') },
     { lines: say('bolt', 'LODE spoke again. It said it was fine. It said I should open the door. I do not think that was LODE.') },
   ],
   juno: [
@@ -207,12 +214,12 @@ export const NPC_SCRIPTS: Record<NpcId, Script> = {
 };
 
 export const OBJECT_SCRIPTS: Record<ObjectId, Script> = {
-  crystal: [{ lines: say('note', 'The Heartstone. Every key on the island is sealed inside it. For a moment the light inside turns red, then steadies.') }],
+  crystal: [{ when: (f) => f.has('solved:vault'), lines: say('note', 'The Heartstone. Every key on the island is sealed inside it. The light is steady and mint green, all the way down.') }, { lines: say('note', 'The Heartstone. Every key on the island is sealed inside it. For a moment the light inside turns red, then steadies.') }],
   'sign-shore': [{ lines: say('note', 'WELCOME TO CYBERMINE ISLAND. North: Headquarters. Please report all suspicious messages, including this one if it moves.') }],
   'sign-west': [{ lines: say('note', 'WEST: Postbell Meadow and the Inbox, red roof, OPEN. NORTH-WEST, over the bridge: Cipherwood.') }],
   'sign-east': [{ lines: say('note', 'EAST: Amber Archive Grove. NORTH: Relay Point.') }],
   'sign-north': [{ lines: say('note', 'NORTH: Vault Crag. Authorised staff only. Someone has scratched out \u201cAuthorised\u201d.') }],
-  'terminal-plaza': [{ lines: [...say('note', 'CYBERMINE TERMINAL 1. Last login: 02:47. The screen clears itself and types:'), ...say('cavein', 'you sent for a junior. how kind. i was getting bored.')] }],
+  'terminal-plaza': [{ when: (f) => f.has('solved:vault'), lines: [...say('note', 'CYBERMINE TERMINAL 1. Last login: you. One line is left over in the log:'), ...say('cavein', 'well played, junior.')] }, { lines: [...say('note', 'CYBERMINE TERMINAL 1. Last login: 02:47. The screen clears itself and types:'), ...say('cavein', 'you sent for a junior. how kind. i was getting bored.')] }],
   'terminal-relay': [{ when: (f) => f.has('solved:network'), lines: say('note', 'CYBERMINE TERMINAL 2. Outbound link: DOWN. Next signal: none scheduled.') }, { lines: [...say('note', 'CYBERMINE TERMINAL 2. Outbound link: ACTIVE. Next signal in 00:41.'), ...say('cavein', 'count with me.')] }],
   'terminal-amber': [{ when: (f) => f.has('solved:evidence'), lines: [...say('note', 'CYBERMINE TERMINAL 3. System time: correct. All clocks agree.'), ...say('cavein', 'fine. you know when. ask LODE about why.')] }, { lines: [...say('note', 'CYBERMINE TERMINAL 3. System time: 01:47. No, 03:47. No, 02:47.'), ...say('cavein', 'when is a thing true? when it is written down. who writes it down? me.')] }],
   mailbox: [{ lines: say('note', 'Stuffed full. The top letter says YOU HAVE WON A BOAT. You leave it where it is.') }],
@@ -222,5 +229,6 @@ export const OBJECT_SCRIPTS: Record<ObjectId, Script> = {
 };
 
 export const DOOR_LINES = {
+  hqOpen: 'The doors stand open, and the lights are on. There\u2019s a new brass plate on the desk by the window, still wrapped in paper. It has your name on it.',
   hq: 'The doors are sealed. A red light pulses behind the glass. Chief Brandt is running the investigation from out here.',
 };

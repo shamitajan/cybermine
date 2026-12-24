@@ -48,5 +48,6 @@ export interface Challenge {
   /** Sprites that change once something has happened, by object. */
   sprite?: (object: string, saved: unknown) => string | undefined;
   lessons: string[];
-  closing: { headline: string; text: string };
+  /** `button` replaces the words on the way out, for an ending that leads somewhere. */
+  closing: { headline: string; text: string; button?: string };
 }

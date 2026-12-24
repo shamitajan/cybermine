@@ -18,6 +18,10 @@ export interface Events {
   'room:left': undefined;
   'intro:next': undefined;
   'intro:skip': undefined;
+  /** The last case is closed: leave the building and play the victory. */
+  'finale:play': undefined;
+  /** The room has faded out, so the island can take over. */
+  'finale:start': undefined;
   'sound': SoundName;
 }
 export type SoundName = 'step' | 'blip' | 'select' | 'open' | 'locked' | 'discover' | 'breach' | 'slam' | 'stamp' | 'wrong' | 'solve';

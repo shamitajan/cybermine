@@ -8,12 +8,13 @@ import { emblem, logo, props } from './props.ts';
 import { paintWorld } from './ground.ts';
 import { P, type Ramp } from './palette.ts';
 import { cardPictures, compassFace, compassNeedle, doorArrow, flag, folder, guide, mapIcons, mapScroll, miniHead, pauseBars, pip, star, trophy, youArrow } from './icons.ts';
-import { canister, cipherRoom, evidenceRoom, furniture, inboxRoom, key, networkRoom, webRoom, wordLock } from './rooms.ts';
+import { canister, caveIn, cipherRoom, evidenceRoom, furniture, inboxRoom, key, lodeEye, networkRoom, vaultRoom, webRoom, wordLock } from './rooms.ts';
 import { layout as inboxLayout } from '../src/challenges/inbox/room.ts';
 import { layout as cipherLayout } from '../src/challenges/cipher/room.ts';
 import { layout as webLayout } from '../src/challenges/web/room.ts';
 import { layout as networkLayout } from '../src/challenges/network/room.ts';
 import { layout as evidenceLayout } from '../src/challenges/evidence/room.ts';
+import { layout as vaultLayout } from '../src/challenges/vault/room.ts';
 import { ROOMS } from '../src/content/rooms.ts';
 
 const OUT = new URL('../public/assets/', import.meta.url), GEN = new URL('../src/generated/', import.meta.url);
@@ -61,5 +62,11 @@ for (const k of ['chief', ...ROOMS.map((r) => r.keeper)]) save(`ui/head-${k}.png
 for (const [k, c] of Object.entries({ flag: flag(), star: star(), you: youArrow(), compass: compassFace(), 'pip-goal': pip(P.amber), 'btn-map': mapScroll(), 'btn-case': folder(), 'btn-pause': pauseBars(), 'trophy-on': trophy(true), 'trophy-off': trophy(false) })) save(`ui/${k}.png`, c);
 for (let i = 0; i < 8; i++) save(`ui/needle-${i}.png`, compassNeedle(i));
 save('ui/key.png', key(P.amber)); save('ui/lock.png', wordLock()); save('ui/canister.png', canister());
-save('room-inbox.png', inboxRoom(inboxLayout)); save('room-cipher.png', cipherRoom(cipherLayout)); save('room-web.png', webRoom(webLayout)); save('room-network.png', networkRoom(networkLayout)); save('room-evidence.png', evidenceRoom(evidenceLayout));
+save('room-inbox.png', inboxRoom(inboxLayout)); save('room-cipher.png', cipherRoom(cipherLayout)); save('room-web.png', webRoom(webLayout)); save('room-network.png', networkRoom(networkLayout)); save('room-evidence.png', evidenceRoom(evidenceLayout)); save('room-vault.png', vaultRoom(vaultLayout));
+save('ui/cavein.png', caveIn());
+for (const [name, well] of [['lode', true], ['lodesick', false]] as const) {
+  save(`ui/${name}.png`, lodeEye(0, well));
+  // The lens alone, close enough to fill a portrait
+  const face = lodeEye(0, well), p = new Canvas(56, 56), k = well ? P.crystal : P.purple; p.rect(0, 0, 56, 56, k[0]); for (let i = 0; i < 56; i += 8) p.rect(0, i, 56, 1, k[1]); p.blit(face, -16, -5); save(`portraits/${name}.png`, p);
+}
 console.log(`art: ${at.length} sprites, atlas ${SIZE}x${atlas.h}, ${w.scenery.length} scenery pieces`);

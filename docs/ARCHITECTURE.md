@@ -29,7 +29,7 @@
 | Movement | `src/game/Walker.ts` (everyone), `src/game/Npc.ts` (strolling) |
 | Walking, reaching and hint markers | `src/game/Explorer.ts` |
 | Island scene | `src/game/WorldScene.ts` |
-| Opening cinematic | `src/game/intro.ts` |
+| Opening and victory cinematics | `src/game/intro.ts`, `src/game/finale.ts` |
 | Weather, light and wildlife | `src/game/ambience.ts` |
 | Audio | `src/audio/sound.ts` |
 | Interface | `src/ui/` |

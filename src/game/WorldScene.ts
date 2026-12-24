@@ -5,10 +5,11 @@ import { ROOMS, roomById } from '../content/rooms.ts';
 import { BUILDINGS, CELL, DECOR, NPCS, OBJECTS, PLAYER_START, WORLD_H, WORLD_W, biomeAt, type BuildingId, type RoomId } from '../content/world.ts';
 import { emit, on } from '../core/events.ts';
 import { buildingLabel, guideTo, placeOf, sector } from '../core/navigation.ts';
-import { metFlag, objective, roomStatus } from '../core/progression.ts';
+import { metFlag, objective, roomStatus, solvedFlag } from '../core/progression.ts';
 import { converse, enterArea, getState, inspect, persist, quieten, raise, resetProgress, setState, subscribe, talkTo, worldHasFocus } from '../core/store.ts';
 import { Ambience } from './ambience.ts';
 import { overlaps, type CollisionMap } from './collision.ts';
+import { playFinale } from './finale.ts';
 import { Explorer } from './Explorer.ts';
 import { playIntro } from './intro.ts';
 import { Npc } from './Npc.ts';
@@ -35,6 +36,10 @@ export class WorldScene extends Phaser.Scene {
   private goalFlag!: Phaser.GameObjects.Image;
   private guide!: Phaser.GameObjects.Image;
   private seals = new Map<RoomId, Phaser.GameObjects.Image>();
+  private ambience!: Ambience;
+  private vault!: Phaser.GameObjects.Sprite;
+  /** True while everyone stands where the victory put them. */
+  private gathered = false;
   private sinceNav = 0;
   private sinceSave = 0;
   private tour = 0;
@@ -47,7 +52,7 @@ export class WorldScene extends Phaser.Scene {
     this.map = buildCollisionMap();
     this.routes = new RouteFinder(this.map, WORLD_W, WORLD_H, CELL);
     this.populate();
-    new Ambience(this);
+    this.ambience = new Ambience(this);
 
     const player = new Walker(this, 'player', PLAYER_START.x, PLAYER_START.y, PLAYER_START.facing);
     this.explorer = new Explorer(this, player, NPCS.map((n) => new Npc(this, n)), this.map);
@@ -68,6 +73,7 @@ export class WorldScene extends Phaser.Scene {
       on('game:title', () => this.showTitle()),
       on('room:enter', (id) => this.goInside(id)),
       on('room:left', () => { this.scene.wake(); this.takeControl(); }),
+      on('finale:start', () => this.celebrate()),
       on('world:interact', () => { if (this.scene.isActive()) this.explorer.current?.use(); }),
       subscribe(() => this.refreshSeals()),
     ];
@@ -89,7 +95,7 @@ export class WorldScene extends Phaser.Scene {
       if (animated) { s.play({ key: name, startFrame: 0, delay: Math.random() * 1200 }); s.setDepth(name.startsWith('flower') || name.startsWith('tuft') ? y - 6 : y); }
       if (name.startsWith('tree')) cover(s, y, 4);
     }
-    for (const b of BUILDINGS) cover(this.standing(`building-${b.id}`, b.x, b.y), b.y, 6);
+    for (const b of BUILDINGS) { const s = this.standing(`building-${b.id}`, b.x, b.y); if (b.id === 'vault') this.vault = s; cover(s, b.y, 6); }
     for (const d of DECOR) this.standing(d.sprite, d.x, d.y);
     for (const o of OBJECTS) {
       const s = this.standing(o.sprite, o.x, o.y + (o.id === 'crystal' ? 6 : 0)).setDepth(o.y);
@@ -107,6 +113,9 @@ export class WorldScene extends Phaser.Scene {
   private refreshSeals(): void {
     const { flags } = getState();
     for (const [id, img] of this.seals) { const st = roomStatus(id, flags); img.setFrame(st === 'locked' ? 'mark-lock' : 'mark-open').setVisible(st !== 'solved'); }
+    const safe = flags.has(solvedFlag('vault'));
+    this.vault.setFrame(safe ? 'building-vault-well' : 'building-vault');
+    this.ambience.settle(safe);
   }
   private collectTargets(): void {
     const fresh = (flag: string) => (getState().flags.has(flag) ? null : 'pip-new');
@@ -131,11 +140,11 @@ export class WorldScene extends Phaser.Scene {
       });
     }
     for (const b of BUILDINGS) {
-      const status = () => (b.id === 'hq' ? 'locked' : roomStatus(b.id, getState().flags));
+      const safe = () => getState().flags.has(solvedFlag('vault')), status = () => (b.id === 'hq' ? (safe() ? 'open' : 'locked') : roomStatus(b.id, getState().flags));
       targets.push({
         x: b.x, y: b.y + 4, reach: 26, top: b.id === 'vault' ? 34 : 60, mark: 'look',
         hint: () => `door-${status()}`,
-        prompt: () => ({ verb: status() === 'locked' ? 'Try the door:' : status() === 'solved' ? 'Go back into' : 'Enter', label: buildingLabel(b.id) }), use: () => this.knock(b.id),
+        prompt: () => ({ verb: b.id === 'hq' && safe() ? 'Look into' : status() === 'locked' ? 'Try the door:' : status() === 'solved' ? 'Go back into' : 'Enter', label: buildingLabel(b.id) }), use: () => this.knock(b.id),
       });
     }
   }
@@ -157,6 +166,20 @@ export class WorldScene extends Phaser.Scene {
     setState({ mode: 'intro' });
     this.movePlayer(PLAYER_START.x, PLAYER_START.y);
     playIntro(this, () => { raise('arrived'); this.takeControl(); });
+  }
+  private celebrate(): void {
+    const { npcs, player } = this.explorer;
+    this.scene.wake();
+    this.beacon.setVisible(false); this.goalFlag.setVisible(false); this.guide.setVisible(false);
+    this.cameras.main.stopFollow();
+    setState({ mode: 'intro', place: 'island', busy: false });
+    this.gathered = true;
+    playFinale(this, player, npcs, () => {
+      this.gathered = false;
+      for (const n of npcs) { n.x = n.home.x; n.y = n.home.y; n.face(n.home.facing); n.stand(); }
+      this.takeControl();
+      setState({ epilogue: true });
+    });
   }
   private resume(): void {
     const p = getState().position;
@@ -188,6 +211,7 @@ export class WorldScene extends Phaser.Scene {
       const a = this.tour * Math.PI * 2 + 1.9;
       this.cameras.main.centerOn(640 + Math.cos(a) * 270, 520 + Math.sin(a) * 190);
     }
+    if (this.gathered) { this.explorer.hide(); return; }
     this.explorer.update(now, dt, playing);
     if (!playing) return;
     this.fadeCovers();
@@ -242,7 +266,7 @@ export class WorldScene extends Phaser.Scene {
   // --- Doors --------------------------------------------------------------
 
   private knock(id: BuildingId): void {
-    if (id === 'hq') { emit('sound', 'locked'); converse([{ lines: [{ who: 'note', text: DOOR_LINES.hq }] }]); return; }
+    if (id === 'hq') { const open = getState().flags.has(solvedFlag('vault')); emit('sound', open ? 'open' : 'locked'); converse([{ lines: [{ who: 'note', text: open ? DOOR_LINES.hqOpen : DOOR_LINES.hq }] }]); return; }
     const opens = roomStatus(id, getState().flags) !== 'locked' && roomById(id).built;
     emit('sound', opens ? 'open' : 'locked');
     if (!opens) this.cameras.main.shake(140, 0.0025);
