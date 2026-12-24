@@ -1,5 +1,5 @@
 /** Walking directions. Floods the island outward from a goal, so any position can ask "which way, how far?". */
-import type { CollisionMap } from './collision.ts';
+import { overlaps, type Box, type CollisionMap } from './collision.ts';
 import { feetAt } from './solids.ts';
 
 const STEPS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2]] as const;
@@ -11,13 +11,16 @@ export class RouteFinder {
   private readonly rows: number;
   private readonly cell: number;
   private readonly open: Uint8Array;
+  /** Whether someone could stand at a point. */
+  private readonly fits: (x: number, y: number) => boolean;
   private dist: Float64Array | null = null;
   private goal = { x: 0, y: 0 };
 
-  constructor(map: CollisionMap, w: number, h: number, cell: number) {
+  constructor(map: CollisionMap, w: number, h: number, cell: number, people: readonly Box[] = []) {
     this.cell = cell; this.cols = Math.floor(w / cell); this.rows = Math.floor(h / cell);
     this.open = new Uint8Array(this.cols * this.rows);
-    for (let i = 0; i < this.open.length; i++) { const p = this.centre(i); this.open[i] = map.blocked(feetAt(p.x, p.y)) ? 0 : 1; }
+    this.fits = (x, y) => { const feet = feetAt(x, y); return !map.blocked(feet) && !people.some((b) => overlaps(b, feet)); };
+    for (let i = 0; i < this.open.length; i++) { const p = this.centre(i); this.open[i] = this.fits(p.x, p.y) ? 1 : 0; }
   }
   private centre(i: number): { x: number; y: number } { return { x: ((i % this.cols) + 0.5) * this.cell, y: (Math.floor(i / this.cols) + 0.9) * this.cell }; }
   /** The nearest walkable cell to a point. */
@@ -44,10 +47,7 @@ export class RouteFinder {
   }
   private sees(x: number, y: number, to: { x: number; y: number }): boolean {
     const n = Math.ceil(Math.hypot(to.x - x, to.y - y) / 3);
-    for (let k = 1; k <= n; k++) {
-      const X = Math.floor((x + ((to.x - x) * k) / n) / this.cell), Y = Math.floor((y - 1 + ((to.y - y) * k) / n) / this.cell);
-      if (!this.open[Y * this.cols + X]) return false;
-    }
+    for (let k = 1; k <= n; k++) if (!this.fits(x + ((to.x - x) * k) / n, y + ((to.y - y) * k) / n)) return false;
     return true;
   }
   aim(x: number, y: number): void {

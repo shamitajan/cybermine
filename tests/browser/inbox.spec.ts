@@ -35,6 +35,11 @@ test('Case 01 plays from a new game to the key, and opens Case 02', async ({ pag
   await go(page, AT.terminal);
   await use(page, 'the mail terminal');
 
+  // An attachment's name can be read before it is touched.
+  await page.locator('[data-mail=parcel]').click();
+  const [ink, paper] = await page.locator('.letter .chip.file').evaluate((e) => { const s = getComputedStyle(e); return [s.color, s.backgroundColor]; });
+  expect(ink).not.toBe(paper);
+
   // Guessing is refused, and a wrong stamp is explained and charged for.
   await page.locator('[data-mail=gate]').click();
   await page.getByRole('button', { name: 'Quarantine', exact: true }).click();

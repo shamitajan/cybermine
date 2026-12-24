@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
 import { finishTalking, mode, read, resumeAt, test, walkUntil, walkUntilStopped } from './helpers.ts';
 
 test('a new investigation plays the opening and lands on the dock', async ({ page }) => {
@@ -95,6 +95,10 @@ test('the map sets a destination, by mouse or keyboard, and the compass follows 
   await expect(map.locator('.pin')).toHaveCount(7);
   await expect(map.locator('.person')).toHaveCount(7);
   await expect(map.locator('.you')).toBeVisible();
+  // The next case is the one place that must never be hidden.
+  const next = map.locator('[data-place=inbox]'), wide = async (l: Locator) => (await l.boundingBox())!.width;
+  await expect(next).toHaveCSS('clip-path', 'none');
+  expect(await wide(next)).toBeCloseTo(await wide(map.locator('[data-place=web]')), 0);
   await expect(map.getByRole('list', { name: 'Legend' })).toContainText('Destination');
   await map.locator('[data-place=network]').click();
   await expect(map.locator('[data-place=network] .flag')).toBeVisible();
@@ -135,6 +139,9 @@ test('achievements are awarded once, listed in the case file and survive a reloa
   const file = page.getByRole('dialog', { name: 'Case file' });
   await expect(file).toContainText('1 of');
   await expect(file.locator('.total')).toContainText('20');
+  await expect(file.locator('.total')).toBeInViewport();
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(() => file.evaluate((e) => e.scrollTop)).toBeGreaterThan(0);
   await page.reload();
   await mode(page, 'title');
   await page.getByRole('button', { name: 'Continue investigation' }).click();

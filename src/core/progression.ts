@@ -9,6 +9,10 @@ export const solvedFlag = (room: RoomId) => `solved:${room}`;
 /** Raised the first time the player walks into a case building. */
 export const arrivedFlag = (room: RoomId) => `inside:${room}`;
 
+/** The victory is owed from the moment the last case closes until it has been watched, so a reload in between cannot lose it. */
+export const ENDING_DUE = 'ending:due', ENDING_SEEN = 'ending:seen';
+export const endingOwed = (flags: Flags): boolean => flags.has(ENDING_DUE) && !flags.has(ENDING_SEEN);
+
 export type RoomStatus = 'locked' | 'open' | 'solved';
 export function roomStatus(id: RoomId, flags: Flags): RoomStatus {
   if (flags.has(solvedFlag(id))) return 'solved';

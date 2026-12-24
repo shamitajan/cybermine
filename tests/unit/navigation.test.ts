@@ -9,7 +9,7 @@ import { better, explorationScore, rankOf, totalScore } from '../../src/core/sco
 import { parseSave } from '../../src/core/storage.ts';
 import { RouteFinder } from '../../src/game/route.ts';
 import { slide } from '../../src/game/collision.ts';
-import { buildCollisionMap, feetAt } from '../../src/game/solids.ts';
+import { POSTED, buildCollisionMap, feetAt } from '../../src/game/solids.ts';
 
 test('compass sectors run clockwise from north', () => {
   assert.deepEqual([[0, -1], [1, 0], [0, 1], [-1, 0]].map(([x, y]) => sector(x!, y!, 8)), [0, 2, 4, 6]);
@@ -24,17 +24,23 @@ test('a chosen destination overrides the mission, which otherwise picks the near
   assert.equal(missionPlaces(briefed).length, 1);
   assert.equal(guideTo(null, briefed, PLAYER_START)!.label, 'Case 01: The Inbox');
 });
-test('following the compass on foot really arrives, from the dock to every door', () => {
-  const map = buildCollisionMap(), routes = new RouteFinder(map, WORLD_W, WORLD_H, CELL);
-  for (const b of BUILDINGS) {
+/** What the arrow keys can do about a compass bearing: eight directions, not sixteen. */
+function byKeys(dx: number, dy: number): [number, number] {
+  const b = sector(dx, dy, 16), turn = ((b % 4 === 0 ? b / 2 : Math.floor(b / 4) * 2 + 1) * Math.PI) / 4;
+  return [Math.round(Math.sin(turn) * 100) / 100, Math.round(-Math.cos(turn) * 100) / 100];
+}
+test('following the compass on foot really arrives, from the dock and from every door, without being stopped by anyone', () => {
+  const map = buildCollisionMap(), routes = new RouteFinder(map, WORLD_W, WORLD_H, CELL, POSTED);
+  const straight = (dx: number, dy: number): [number, number] => { const d = Math.hypot(dx, dy) || 1; return [dx / d, dy / d]; };
+  for (const step of [straight, byKeys]) for (const start of [PLAYER_START, ...BUILDINGS.map((b) => placeOf(b.id))]) for (const b of BUILDINGS) {
     const goal = placeOf(b.id);
     routes.aim(goal.x, goal.y);
-    let { x, y } = PLAYER_START, last = Infinity;
+    let { x, y } = start, last = Infinity;
     const first = routes.from(x, y)!;
     assert.ok(first.distance >= Math.hypot(goal.x - x, goal.y - y) - 1, 'a walk is never shorter than a straight line');
     for (let i = 0; i < 4000 && Math.hypot(goal.x - x, goal.y - y) > 14; i++) {
-      const w = routes.from(x, y)!, d = Math.hypot(w.dx, w.dy) || 1;
-      const feet = feetAt(x, y), to = slide(map, feet, (w.dx / d) * 2, (w.dy / d) * 2);
+      const w = routes.from(x, y)!, [dx, dy] = step(w.dx, w.dy);
+      const feet = feetAt(x, y), to = slide(map, feet, dx * 2, dy * 2, POSTED);
       x = to.x + feet.w / 2; y = to.y + feet.h;
       last = w.distance;
     }

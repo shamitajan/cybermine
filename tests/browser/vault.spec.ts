@@ -148,6 +148,25 @@ test('Case 06: the last message by keyboard alone, a skipped victory, and a solv
   await mode(page, 'play');
   await expect(page.locator('.mission')).toContainText('Island secured');
 });
+test('Case 06: a reload before the victory plays it when the game is picked up, and only once', async ({ page }) => {
+  test.setTimeout(150_000);
+  await resumeAt(page, ...DOOR, [...READY, 'inside:vault'], { cases: { vault: clean({ step: 9, most: 9 }) } });
+  await goInside(page, 'vault');
+  await go(page, AT.right, AT.rightUp, AT.eye);
+  await use(page, 'LODE\u2019s eye');
+  await hold(page, 9);
+  await expect(page.getByRole('dialog', { name: 'Case 06 closed' })).toBeVisible();
+  await page.reload();
+  await page.getByRole('button', { name: 'Continue investigation' }).click();
+  await mode(page, 'intro');
+  await expect(page.locator('.caption')).toContainText('drawer six');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: 'The island is safe' })).toBeVisible();
+  await page.reload();
+  await page.getByRole('button', { name: 'Continue investigation' }).click();
+  await mode(page, 'play');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
 test('Case 06: a finished Vault can be opened again and worked from the start', async ({ page }) => {
   await resumeAt(page, ...DOOR, [...READY, 'inside:vault', 'solved:vault'], { cases: { vault: clean({ step: 10, most: 10, done: true }) } });
   await goInside(page, 'vault');

@@ -5,7 +5,7 @@ import { AREA_NAMES, type BiomeId, type BuildingId, type RoomId } from '../conte
 import { advance, begin, choose, moveCursor, type DialogueState, type Script, type Step } from './dialogue.ts';
 import { emit } from './events.ts';
 import type { Nav } from './navigation.ts';
-import { solvedFlag } from './progression.ts';
+import { ENDING_DUE, solvedFlag } from './progression.ts';
 import { better, type Result, type Results } from './score.ts';
 import { emptySave, loadSave, writeSave } from './storage.ts';
 
@@ -125,7 +125,7 @@ export function saveCase(id: RoomId, data: unknown): void {
 /** Record a solved case, keep the best result, and play its ending. */
 export function closeCase(id: RoomId, result: Result): void {
   setState({ results: { ...state.results, [id]: better(state.results[id], result) }, panel: null, closing: { id, result }, destination: state.destination === id ? null : state.destination });
-  raise(solvedFlag(id));
+  raise(solvedFlag(id), ...(id === 'vault' ? [ENDING_DUE] : []));
   award();
   persist();
 }

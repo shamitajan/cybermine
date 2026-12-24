@@ -13,15 +13,17 @@ export function useAction(fn: () => void): void {
   useEffect(() => { ref.current = fn; });
   useEffect(() => on('ui:action', () => ref.current()), []);
 }
-/** Lets arrow keys and WASD move between the buttons of a menu, and the interact key press them. Focuses the first. */
+/** Lets arrow keys and WASD move between the buttons of a menu, or scroll a page with only one, and the interact key press them. Focuses the first, without scrolling down to it when it is the only one. */
 export function useMenuKeys<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   useEffect(() => {
     const buttons = () => [...(ref.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? [])];
-    (ref.current?.querySelector<HTMLElement>('[data-first]') ?? buttons()[0])?.focus();
+    (ref.current?.querySelector<HTMLElement>('[data-first]') ?? buttons()[0])?.focus({ preventScroll: buttons().length === 1 });
     const offs = [
       on('ui:move', (dir) => {
-        const all = buttons(), i = all.indexOf(document.activeElement as HTMLButtonElement);
+        const all = buttons();
+        if (all.length === 1) { all[0]!.focus({ preventScroll: true }); ref.current?.scrollBy({ top: dir === 'down' ? 120 : -120 }); return; }
+        const i = all.indexOf(document.activeElement as HTMLButtonElement);
         all[(i + (dir === 'down' ? 1 : -1) + all.length) % all.length]?.focus();
       }),
       on('ui:action', () => { const el = document.activeElement; if (el instanceof HTMLButtonElement && ref.current?.contains(el)) el.click(); }),

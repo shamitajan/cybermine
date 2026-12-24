@@ -5,7 +5,7 @@ import { ROOMS, roomById } from '../content/rooms.ts';
 import { BUILDINGS, CELL, DECOR, NPCS, OBJECTS, PLAYER_START, WORLD_H, WORLD_W, biomeAt, type BuildingId, type RoomId } from '../content/world.ts';
 import { emit, on } from '../core/events.ts';
 import { buildingLabel, guideTo, placeOf, sector } from '../core/navigation.ts';
-import { metFlag, objective, roomStatus, solvedFlag } from '../core/progression.ts';
+import { ENDING_SEEN, endingOwed, metFlag, objective, roomStatus, solvedFlag } from '../core/progression.ts';
 import { converse, enterArea, getState, inspect, persist, quieten, raise, resetProgress, setState, subscribe, talkTo, worldHasFocus } from '../core/store.ts';
 import { Ambience } from './ambience.ts';
 import { overlaps, type CollisionMap } from './collision.ts';
@@ -15,7 +15,7 @@ import { playIntro } from './intro.ts';
 import { Npc } from './Npc.ts';
 import { RouteFinder } from './route.ts';
 import { pixelScale } from './scale.ts';
-import { buildCollisionMap, feetAt } from './solids.ts';
+import { POSTED, buildCollisionMap, feetAt } from './solids.ts';
 import { Walker } from './Walker.ts';
 
 const REACH = 25;
@@ -50,7 +50,7 @@ export class WorldScene extends Phaser.Scene {
   create(): void {
     this.add.image(0, 0, 'ground').setOrigin(0).setDepth(-10000);
     this.map = buildCollisionMap();
-    this.routes = new RouteFinder(this.map, WORLD_W, WORLD_H, CELL);
+    this.routes = new RouteFinder(this.map, WORLD_W, WORLD_H, CELL, POSTED);
     this.populate();
     this.ambience = new Ambience(this);
 
@@ -177,6 +177,7 @@ export class WorldScene extends Phaser.Scene {
     playFinale(this, player, npcs, () => {
       this.gathered = false;
       for (const n of npcs) { n.x = n.home.x; n.y = n.home.y; n.face(n.home.facing); n.stand(); }
+      raise(ENDING_SEEN);
       this.takeControl();
       setState({ epilogue: true });
     });
@@ -184,7 +185,7 @@ export class WorldScene extends Phaser.Scene {
   private resume(): void {
     const p = getState().position;
     if (p && !this.map.blocked(feetAt(p.x, p.y))) this.movePlayer(p.x, p.y);
-    this.takeControl();
+    if (endingOwed(getState().flags)) this.celebrate(); else this.takeControl();
   }
   private movePlayer(x: number, y: number): void {
     this.player.x = x; this.player.y = y; this.player.face(PLAYER_START.facing); this.player.stand();
