@@ -30,6 +30,7 @@ It must be your own configured identity. Never commit as a tool.
 - Comments say why, not what.
 - Art comes from the scripts in `art/`. Edit those, run `npm run art`, and commit the result. Never edit the PNGs.
 - Ask before adding a dependency.
+- Check the licence of anything you did not make, and list it in the README. The [licence](README.md#licence) covers program code only: talk to the owner before contributing art, story or sound.
 
 ## Tests
 

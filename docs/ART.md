@@ -11,3 +11,5 @@ A bright island with something wrong underneath it. Friendly shapes, saturated c
 - **Type:** Jersey 15 for reading, chosen because every letter stays distinct (in Case 01 a single letter is evidence), Silkscreen for keys. Both are under the SIL Open Font License. The wordmark is drawn in `art/props.ts`.
 
 Nothing is traced or taken from another game.
+
+The art is not covered by the MIT License. All rights are reserved: see [Licence in the README](../README.md#licence).

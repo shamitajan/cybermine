@@ -4,7 +4,7 @@
 
 CYBERMINE is a pixel-art adventure game about cybersecurity. You are the newest investigator at CYBERMINE. At 02:47 this morning, someone calling themselves CAVE-IN sealed six buildings and turned the island's systems against it. Walk the island, question the keepers, and work out how it happened.
 
-> **Status:** in development, not yet released. All six cases and the ending are built and covered by automated browser tests in Chromium. **Open blocker:** the owner has reported being unable to get past the Case 01 introduction into the investigation; until that is confirmed fixed, Case 01 is not considered complete. See the [roadmap](docs/ROADMAP.md#open-blockers).
+> **Status:** in development, not yet released. All six cases and the ending are built and covered by automated browser tests in Chromium. The owner has confirmed that Case 01 is playable. See the [roadmap](docs/ROADMAP.md).
 
 ![The CYBERMINE title screen over the island](docs/screenshot.png)
 
@@ -101,4 +101,37 @@ The game is not deployed yet. `.github/workflows/pages.yml` is ready to publish 
 - [Reporting a security problem](SECURITY.md)
 - [Architecture](docs/ARCHITECTURE.md), [art direction](docs/ART.md) and [roadmap](docs/ROADMAP.md)
 
-All art and sound is original. Security content is simulated and never touches a real system. No licence has been chosen yet, so the code and art are not currently offered for reuse.
+Security content is simulated and never touches a real system.
+
+## Licence
+
+**The source code is open. The creative work is not.**
+
+| | |
+| --- | --- |
+| **Source code** | [MIT License](LICENSE), copyright (c) 2026 Shamita |
+| **Creative content** | Copyright (c) 2026 Shamita. **All rights reserved** |
+| **Third-party material** | Belongs to its authors, under its own licence |
+
+**The MIT License covers the program code only:** the game's logic, interface, styles, tests, build scripts and configuration.
+
+**It does not cover the creative content**, which remains the property of the project owner and may not be reused, adapted or redistributed without written permission, unless a separate licence is provided. That includes:
+
+- the original artwork and pixel-art assets: everything in `public/assets`, the pictures in `docs`, and `src/generated/world.json`
+- the drawings in `art/`. The tools there (`build.ts`, `canvas.ts`, `png.ts`, `sheet.ts`) are MIT. The files that describe the pictures (`buildings.ts`, `characters.ts`, `ground.ts`, `icons.ts`, `palette.ts`, `props.ts`, `rooms.ts`) are not, and neither is anything they draw
+- the characters, story, dialogue, puzzle text and island design, including where they are written inside source files, such as in `src/content` and `src/challenges`. The logic around them is MIT
+- the sound effects defined in `src/audio/sound.ts`. The code that plays them is MIT
+- the CYBERMINE name, logos and branding
+
+You may run an unmodified copy of this repository to play or evaluate the game. To build something of your own from the code, replace the creative content with yours.
+
+**Third-party material** is not the owner's work and is not relicensed here:
+
+| Used in the game | Licence |
+| --- | --- |
+| [Phaser](https://phaser.io) | MIT. It includes smaller libraries by others, such as EventEmitter3, Earcut and Matter.js, under MIT and ISC |
+| [React](https://react.dev), React DOM and scheduler | MIT |
+| [Jersey 15](https://github.com/scfried/soft-type-jersey) font, by The Soft Type Project Authors | SIL Open Font License 1.1 |
+| [Silkscreen](https://github.com/googlefonts/silkscreen) font, by The Silkscreen Project Authors | SIL Open Font License 1.1 |
+
+Each build writes the licences of these packages to `THIRD-PARTY-LICENSES.md`. Development tools are listed in `package-lock.json` and are not part of the game.

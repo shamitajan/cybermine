@@ -1,0 +1,11 @@
+CYBERMINE artwork
+Copyright (c) 2026 Shamita. All rights reserved.
+
+The images in this folder and its subfolders, and the sprite layout in
+atlas.json, are not covered by the MIT License that applies to the CYBERMINE
+source code. They may not be reused without the owner's written permission.
+The full statement is under "Licence" in the project's README.md.
+
+Font files that appear beside these images in a built copy of the game are
+third-party work under the SIL Open Font License. See
+THIRD-PARTY-LICENSES.md in the same build.

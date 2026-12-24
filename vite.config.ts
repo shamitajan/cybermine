@@ -14,6 +14,8 @@ export default defineConfig({
   plugins: [react()],
   server: { port: 5173 },
   build: {
+    // The licences of Phaser, React and the fonts ask for their notices to travel with every copy of the game.
+    license: { fileName: 'THIRD-PARTY-LICENSES.md' },
     chunkSizeWarningLimit: 1600, // Phaser is one large library
   },
 });
