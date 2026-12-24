@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { finishTalking, go, mode, read, resumeAt, test } from './helpers.ts';
+import { opened, finishTalking, go, mode, read, resumeAt, test } from './helpers.ts';
 
 const PORTRAIT = { width: 390, height: 664 }, LANDSCAPE = { width: 844, height: 340 };
 test.use({ hasTouch: true, viewport: PORTRAIT });
@@ -110,6 +110,7 @@ for (const [name, size] of [['upright', PORTRAIT], ['on its side', LANDSCAPE]] a
     await go(page, [168, 118]);
     await expect(page.locator('.prompt')).toContainText('the mail terminal');
     await page.locator('.prompt').tap();
+    await opened(page);
     await page.locator('[data-mail=gate]').tap();
     await page.locator('.letter [data-part=sender]').tap();
     // The screen takes a moment to open, and to change over from keys to touch.
