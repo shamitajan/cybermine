@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { worldHasFocus } from '../core/store.ts';
 import { asset, useGame, useLeaving } from './hooks.ts';
 import { CaseClosed } from './cases/CaseClosed.tsx';
 import { CasePanel } from './cases/CasePanel.tsx';
@@ -9,6 +10,7 @@ import { Epilogue } from './Epilogue.tsx';
 import { FieldMap } from './FieldMap.tsx';
 import { AreaBanner, InteractPrompt, MissionPanel, RoomStrip, Toasts } from './Hud.tsx';
 import { PauseMenu } from './PauseMenu.tsx';
+import { TouchStick } from './TouchStick.tsx';
 import { RoomDoor } from './RoomDoor.tsx';
 import { Caption, Loading, TitleScreen } from './TitleScreen.tsx';
 
@@ -19,14 +21,15 @@ const MARKS = { '--mark-lock': mark('mark-lock.png'), '--mark-open': mark('mark-
 export function App() {
   const mode = useGame((s) => s.mode), overlay = useGame((s) => s.overlay), room = useGame((s) => s.room);
   const inside = useGame((s) => s.place !== 'island'), panel = useGame((s) => s.panel), closing = useGame((s) => s.closing), epilogue = useGame((s) => s.epilogue);
-  const talking = useGame((s) => s.dialogue !== null), scale = useGame((s) => s.scale);
+  const talking = useGame((s) => s.dialogue !== null), scale = useGame((s) => s.scale), touch = useGame((s) => s.touch), walking = useGame(worldHasFocus);
   const { shown, leaving } = useLeaving(overlay);
   return (
-    <div className="ui" style={{ '--px': `${scale}px`, ...MARKS } as CSSProperties}>
+    <div className={`ui ${touch ? 'touch' : ''}`} style={{ '--px': `${scale}px`, ...MARKS } as CSSProperties}>
       {mode === 'loading' && <Loading />}
       {mode === 'title' && <TitleScreen />}
       {mode === 'intro' && <Caption />}
       {mode === 'play' && <>
+        {touch && walking && <TouchStick />}
         {inside ? <RoomStrip /> : <MissionPanel />}
         <Compass />
         <AreaBanner />

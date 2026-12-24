@@ -1,7 +1,8 @@
 /** Conversation engine. Holds no text and knows nothing about rendering. */
 import type { Flags } from './progression.ts';
 
-export interface Line { who: string; text: string }
+/** `touch` replaces the text for someone playing on a touch screen, where the keys it names do not exist. */
+export interface Line { who: string; text: string; touch?: string }
 export interface Choice { label: string; lines: Line[]; sets?: string }
 export interface Conversation {
   /** Used only when this returns true. The first match in a script wins. */

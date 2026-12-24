@@ -136,7 +136,7 @@ function LastGate() {
         <div className="message-head"><span className={`way ${e.way}`}>{WAYS[e.way]}</span><h3>{e.title}</h3><p>{e.from}</p>{e.asked && <p className="asked">Asked for: “{e.asked}”</p>}</div>
         <div className="lines" role="group" aria-label="Lines">{e.bits.map((b) => (
           <button key={`${e.id}${b.id}`} data-bit={b.id} aria-pressed={over ? !!b.bad : cut.includes(b.id)} aria-disabled={over} aria-describedby="gate-lens" className={over ? (b.bad ? 'was-bad' : 'was-good') : ''}
-            onFocus={() => setLook(b.id)} onMouseEnter={() => setLook(b.id)}
+            onFocus={() => setLook(b.id)} onPointerEnter={(p) => { if (p.pointerType === 'mouse') setLook(b.id); }}
             onClick={() => { setLook(b.id); if (over) return; emit('sound', 'blip'); setNote(null); setCut((c) => (c.includes(b.id) ? c.filter((x) => x !== b.id) : [...c, b.id])); }}>
             {b.seal && <i className={`seal ${b.seal}`}>{SEALS[b.seal]}</i>}<span><Exact text={b.text} /></span>
           </button>))}</div>

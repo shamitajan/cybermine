@@ -1,16 +1,20 @@
-/** Keyboard handling. Decides whether a key belongs to the world or the interface. */
+/** Keyboard and touch handling. Decides whether a key belongs to the world or the interface. */
 import { emit } from './events.ts';
+import { UPRIGHT, type Lean } from './stick.ts';
 import { getState, moveTopicCursor, setState, worldHasFocus, type Overlay } from './store.ts';
 
 const DIRS: Record<string, 'up' | 'down' | 'left' | 'right'> = {
   KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
 };
 const held = new Set<string>();
+let stick: Lean = UPRIGHT;
+export const setStick = (to: Lean): void => { stick = to; };
 
 export interface Intent { x: number; y: number; run: boolean }
 /** Where the player wants to go right now, already normalised for diagonals. */
 export function intent(): Intent {
   if (!worldHasFocus()) return { x: 0, y: 0, run: false };
+  if (stick.x || stick.y) return stick;
   let x = 0, y = 0;
   const on = new Set([...held].map((k) => DIRS[k]));
   if (on.has('left')) x--; if (on.has('right')) x++;
@@ -44,6 +48,7 @@ function down(e: KeyboardEvent): void {
   // Typing an answer must never walk the player or open a window.
   if (e.target instanceof HTMLInputElement) { if (e.code === 'Escape') e.target.blur(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  setTouch(false);
   const dir = DIRS[e.code], onButton = e.target instanceof HTMLButtonElement;
   if (dir || e.code.startsWith('Shift')) held.add(e.code);
   if (dir) {
@@ -65,8 +70,16 @@ function down(e: KeyboardEvent): void {
   else if (e.code === 'KeyC') toggle('casefile');
 }
 
-export function listenForKeys(): void {
+/** Touch controls follow whatever the player used last, so a laptop with a touch screen, or a tablet with a keyboard, always shows the right ones. */
+const setTouch = (touch: boolean): void => { if (getState().touch !== touch) setState({ touch }); };
+
+export function listenForInput(): void {
   window.addEventListener('keydown', down);
-  window.addEventListener('keyup', (e) => held.delete(e.code));
+  // macOS never reports a key released while Command is down, so forget them all or the player walks on alone.
+  window.addEventListener('keyup', (e) => { if (e.key === 'Meta') held.clear(); else held.delete(e.code); });
   window.addEventListener('blur', () => held.clear());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) held.clear(); });
+  setTouch(matchMedia('(hover: none) and (pointer: coarse)').matches);
+  // Changing over moves some buttons, so wait until this press has landed on the one it was meant for.
+  window.addEventListener('pointerdown', (e) => { const touch = e.pointerType !== 'mouse'; if (touch !== getState().touch) setTimeout(setTouch, 300, touch); }, true);
 }

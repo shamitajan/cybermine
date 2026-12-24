@@ -52,9 +52,9 @@ function Sheet({ back, children }: { back: () => void; children: React.ReactNode
 export function Caption() {
   const text = useGame((s) => s.caption);
   return (
-    <div className="cinema">
+    <div className="cinema" onClick={() => emit('intro:next')}>
       <div className="caption" aria-live="polite">{text && <p key={text}>{text}</p>}</div>
-      <button className="skip" onClick={() => emit('intro:skip')}>Skip <kbd>Esc</kbd></button>
+      <button className="skip" onClick={(e) => { e.stopPropagation(); emit('intro:skip'); }}>Skip <kbd>Esc</kbd></button>
     </div>
   );
 }

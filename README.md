@@ -6,7 +6,7 @@
 
 CYBERMINE is a pixel-art adventure game about cybersecurity. You are the newest investigator at CYBERMINE. At 02:47 this morning, someone calling themselves CAVE-IN sealed six buildings and turned the island's systems against it. Walk the island, question the keepers, and work out how it happened.
 
-**All six cases are playable, and the full game can be completed from the opening to the ending.** This was checked on 24 December 2026 by playing it through in Chromium from a new save. Firefox, Safari and touch screens have not been tested yet.
+**All six cases are playable, and the full game can be completed from the opening to the ending.** This was checked on 24 December 2026 by playing it through in Chromium from a new save. The automated tests also play every case in Firefox and in WebKit, the engine inside Safari. Safari itself, and real phones and tablets, have not been tried by hand yet.
 
 Development is ongoing: the [roadmap](docs/ROADMAP.md) shows what is finished and what will be improved next.
 
@@ -38,6 +38,8 @@ Development is ongoing: the [roadmap](docs/ROADMAP.md) shows what is finished an
 | C | Case file: score, cases and commendations |
 | Esc | Pause |
 
+On a touch screen, slide a thumb to walk, slide it further to run, and tap to do everything else. The controls appear by themselves.
+
 **Your first case:** from the dock, follow the path north to Headquarters, then west to the red roof with the CASE 01 board outside. Walk up to the blue door and press E, then choose **Begin investigation**. The compass leads the way, and the map (M) can guide you to any building. To leave a building, use the doormat or the pause menu.
 
 Progress is saved in your browser.
@@ -60,7 +62,7 @@ You need Git and Node.js 22.18 or newer.
 git clone https://github.com/shamitajan/cybermine.git
 cd cybermine
 npm ci
-npx playwright install chromium   # only needed for the browser tests
+npx playwright install chromium firefox webkit   # only needed for the browser tests
 npm run dev                       # then open http://localhost:5173
 ```
 
@@ -72,6 +74,7 @@ npm run dev                       # then open http://localhost:5173
 | `npm run check` | Types, lint, unit tests and production build |
 | `npm test` | Unit tests only |
 | `npm run test:browser` | Play through the game in Chromium. Takes several minutes |
+| `npm run test:browsers` | The same in Firefox and WebKit |
 | `npm run lint` | Lint, including the rules that keep the architecture separate |
 | `npm run build`, `npm run preview` | Build into `dist/`, then serve that build |
 | `npm run art` | Redraw every sprite and the island |

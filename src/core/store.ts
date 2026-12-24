@@ -45,6 +45,8 @@ export interface GameState {
   /** Where the player stands inside a building. Not saved: they come back in by the door. */
   spot: { x: number; y: number } | null;
   muted: boolean;
+  /** True while the player is using a touch screen rather than a keyboard or mouse. */
+  touch: boolean;
   /** Screen pixels per art pixel, so the interface matches the world. */
   scale: number;
   loadProgress: number;
@@ -55,7 +57,7 @@ const QUIET = { overlay: null, dialogue: null, room: null, panel: null, closing:
 let state: GameState = {
   mode: 'loading', place: 'island', ...QUIET, caption: null, toasts: [],
   flags: new Set(saved.flags), areas: new Set(saved.areas), achievements: new Set(saved.achievements), results: saved.results, cases: saved.cases,
-  destination: saved.destination, position: saved.position, muted: saved.muted, scale: 3, loadProgress: 0,
+  destination: saved.destination, position: saved.position, muted: saved.muted, touch: false, scale: 3, loadProgress: 0,
 };
 const listeners = new Set<() => void>();
 

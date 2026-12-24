@@ -38,6 +38,7 @@ It must be your own configured identity. Never commit as a tool.
 | --- | --- |
 | Anything | `npm run check` |
 | Anything the player can see or do | `npm run test:browser`, and play the change yourself |
+| Layout, input, sound or saving | `npm run test:browsers` as well, for Firefox and WebKit |
 | A rule or a puzzle | A unit test for it |
 | A bug | A test that fails without the fix |
 | Saving | A test that loads a save from an older version |

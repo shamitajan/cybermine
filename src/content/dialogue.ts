@@ -195,7 +195,10 @@ export const NPC_SCRIPTS: Record<NpcId, Script> = {
     {
       when: (f) => !f.has('briefed'),
       lines: say('juno', 'Here we are. CYBERMINE Island. It\u2019s usually livelier than this.', 'Follow the path north to the big teal roof. Chief Brandt has been pacing since before dawn.'),
-      topics: [{ label: 'How do I get around?', lines: say('juno', 'Walk with the arrow keys or WASD, and hold Shift if you\u2019re in a hurry. Press E to talk to folk or look at things.', 'And press M for your field map. I\u2019d be lost without mine, and I drive the boat.') }],
+      topics: [{ label: 'How do I get around?', lines: [
+        { who: 'juno', text: 'Walk with the arrow keys or WASD, and hold Shift if you\u2019re in a hurry. Press E to talk to folk or look at things.', touch: 'Slide your thumb to walk, and slide it further if you\u2019re in a hurry. Tap the label that comes up to talk to folk or look at things.' },
+        { who: 'juno', text: 'And press M for your field map. I\u2019d be lost without mine, and I drive the boat.', touch: 'And tap the little map for your field map. I\u2019d be lost without mine, and I drive the boat.' },
+      ] }],
     },
     { lines: say('juno', 'I\u2019ll keep the boat tied up. Nobody leaves until this is sorted, and that includes whoever did it.') },
   ],

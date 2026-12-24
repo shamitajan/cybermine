@@ -22,7 +22,7 @@
 | Walking directions | `src/game/route.ts` |
 | Score and achievements | `src/core/score.ts`, `src/content/achievements.ts` |
 | Dialogue engine | `src/core/dialogue.ts` |
-| Keyboard input | `src/core/input.ts` |
+| Keyboard and touch input | `src/core/input.ts`, `src/core/stick.ts`, `src/ui/TouchStick.tsx` |
 | World layout | `src/content/world.ts` |
 | Story text and room details | `src/content/dialogue.ts`, `src/content/rooms.ts` |
 | Collision | `src/game/collision.ts`, `src/game/solids.ts` |

@@ -32,9 +32,15 @@ function play(name: SoundName): void {
   }
 }
 export function startAudio(): void {
-  // Browsers only allow sound after the player has interacted with the page.
-  const unlock = () => { ctx ??= new AudioContext(); void ctx.resume(); };
+  // Browsers only allow sound after the player has interacted with the page. With a mouse that means the press; with a finger it means the lift.
+  const unlock = () => {
+    ctx ??= new AudioContext();
+    // With no speakers this waits for ever, and Firefox calls that an error when the page closes. Silence is not a fault.
+    if (ctx.state !== 'running') ctx.resume().catch(() => {});
+  };
   window.addEventListener('pointerdown', unlock);
+  window.addEventListener('pointerup', unlock);
+  window.addEventListener('touchend', unlock);
   window.addEventListener('keydown', unlock);
   on('sound', play);
 }

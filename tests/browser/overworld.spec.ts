@@ -98,6 +98,8 @@ test('the map sets a destination, by mouse or keyboard, and the compass follows 
   // The next case is the one place that must never be hidden.
   const next = map.locator('[data-place=inbox]'), wide = async (l: Locator) => (await l.boundingBox())!.width;
   await expect(next).toHaveCSS('clip-path', 'none');
+  // The map unfolds sideways, so nothing on it has its true width until it is open.
+  await map.evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)));
   expect(await wide(next)).toBeCloseTo(await wide(map.locator('[data-place=web]')), 0);
   await expect(map.getByRole('list', { name: 'Legend' })).toContainText('Destination');
   await map.locator('[data-place=network]').click();
@@ -116,6 +118,19 @@ test('the map sets a destination, by mouse or keyboard, and the compass follows 
   await page.reload();
   await mode(page, 'title');
   expect((await read(page)).destination).toBe('evidence');
+});
+
+test('letting go of a key while Command is down on a Mac does not leave the player walking', async ({ page }) => {
+  await resumeAt(page, 640, 620);
+  await page.keyboard.down('s');
+  await expect.poll(async () => (await read(page)).position!.y).toBeGreaterThan(625);
+  // macOS reports Command coming up, but never the other key.
+  await page.keyboard.down('Meta'); await page.keyboard.up('Meta');
+  await page.waitForTimeout(500);
+  const at = (await read(page)).position;
+  await page.waitForTimeout(700);
+  expect((await read(page)).position).toEqual(at);
+  await page.keyboard.up('s');
 });
 
 test('the compass needle turns with the player', async ({ page }) => {
