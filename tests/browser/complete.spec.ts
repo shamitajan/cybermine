@@ -41,6 +41,8 @@ async function reload(page: Page) {
 async function reloadInside(page: Page, id: RoomId) {
   const strip = await page.locator('.strip').textContent(), points = (await read(page)).flags.length;
   await reload(page);
+  // Places are saved to the nearest pixel, which can leave a player who stopped at the very edge of the door's reach a step short.
+  await followCompass(page, roomById(id).name);
   await goInside(page, id);
   await expect(page.locator('.strip')).toHaveText(strip!);
   expect((await read(page)).flags).toHaveLength(points);
