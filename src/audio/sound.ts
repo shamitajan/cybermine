@@ -10,7 +10,8 @@ interface Desk { ctx: AudioContext; master: GainNode; music: GainNode; ducking: 
 let ctx: AudioContext | null = null, desk: Desk | null = null;
 /** Counts every effect asked for, so a button that already has a sound of its own is not given a second. */
 let asked = 0;
-let last: { name: SoundName; at: number } | null = null;
+/** The latest effects asked for, oldest first. Several can come in one moment. */
+const recent: SoundName[] = [];
 const lastPlayed = new Map<SoundName, number>();
 let fanfareUntil = 0, lesser: { gain: GainNode; name: SoundName; until: number }[] = [];
 
@@ -40,7 +41,7 @@ function setLevels(d: Desk, { sound, muted }: GameState): void {
 
 function play(name: SoundName): void {
   asked++;
-  last = { name, at: Date.now() };
+  if (recent.push(name) > 50) recent.shift();
   const s = getState();
   if (s.muted || !desk || desk.ctx.state !== 'running') return;
   const now = desk.ctx.currentTime;
@@ -95,13 +96,13 @@ export function startAudio(): void {
   window.addEventListener('click', (e) => { if (asked === before && e.target instanceof Element && e.target.closest('button, input[type=checkbox]')) emit('sound', 'press'); });
 }
 
-export interface AudioReport { state: AudioContextState | 'none'; /** The piece this moment calls for, whether or not the browser can play it. */ wanted: string | null; track: string | null; sounding: number; last: string | null; effects: number; loudness: number; levels: { master: number; music: number; effects: number; duck: number } }
+export interface AudioReport { state: AudioContextState | 'none'; /** The piece this moment calls for, whether or not the browser can play it. */ wanted: string | null; track: string | null; sounding: number; effects: number; /** The latest effects, oldest first. */ recent: SoundName[]; loudness: number; levels: { master: number; music: number; effects: number; duck: number } }
 /** What can be heard right now, for the browser tests. */
 export function audioReport(): AudioReport {
   let loudness = 0;
   if (desk) { const d = new Float32Array(desk.meter.fftSize); desk.meter.getFloatTimeDomainData(d); loudness = Math.sqrt(d.reduce((n, v) => n + v * v, 0) / d.length); }
   return {
-    state: ctx?.state ?? 'none', wanted: trackFor(getState()), track: desk ? desk.player.playing : null, sounding: desk?.player.sounding ?? 0, last: last?.name ?? null, effects: asked, loudness,
+    state: ctx?.state ?? 'none', wanted: trackFor(getState()), track: desk ? desk.player.playing : null, sounding: desk?.player.sounding ?? 0, effects: asked, recent: [...recent], loudness,
     levels: { master: desk?.master.gain.value ?? 0, music: desk?.music.gain.value ?? 0, effects: desk?.effects.gain.value ?? 0, duck: desk?.ducking.gain.value ?? 0 },
   };
 }

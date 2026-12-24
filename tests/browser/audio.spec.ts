@@ -18,7 +18,7 @@ const listen = (page: Page) => page.evaluate(() => {
   const w = window as unknown as { most: number; heardSounds: string[]; cybermine: { audio(): AudioReport } };
   w.most = 0; w.heardSounds = [];
   let seen = w.cybermine.audio().effects;
-  setInterval(() => { const a = w.cybermine.audio(); w.most = Math.max(w.most, a.sounding); if (a.effects !== seen) { seen = a.effects; w.heardSounds.push(a.last!); } }, 4);
+  setInterval(() => { const a = w.cybermine.audio(); w.most = Math.max(w.most, a.sounding); if (a.effects !== seen) { w.heardSounds.push(...a.recent.slice(seen - a.effects)); seen = a.effects; } }, 4);
 });
 const most = (page: Page) => page.evaluate(() => (window as unknown as { most: number }).most);
 const sounded = (page: Page, name: string) => expect.poll(() => page.evaluate(() => (window as unknown as { heardSounds: string[] }).heardSounds), { message: `no "${name}"`, timeout: 10_000 }).toContain(name);

@@ -397,7 +397,7 @@ test('the whole game, from a new save to the ending and after', async ({ page },
   await use(page, 'the mail terminal');
   await press(page, 'Work the case again');
   await shut(page);
-  await go(page, [48, 118]);
+  await go(page, [48, 118], [48, 110]);
   await use(page, 'the staff directory');
   await shut(page);
   await go(page, [168, 118]);
