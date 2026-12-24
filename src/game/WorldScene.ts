@@ -127,7 +127,7 @@ export class WorldScene extends Phaser.Scene {
         // The mission's own people already carry a larger marker.
         hint: () => (this.beacon.visible && Math.abs(this.beacon.x - n.x) < 2 ? null : fresh(metFlag(n.id)) ?? 'pip-look'),
         prompt: () => ({ verb: n.id === 'byte' ? 'Pet' : 'Talk to', label: cast.name }),
-        use: () => { n.faceTowards(this.player.x, this.player.y); emit('sound', 'open'); talkTo(n.id); },
+        use: () => { n.faceTowards(this.player.x, this.player.y); emit('sound', n.id === 'byte' ? 'purr' : 'talk'); talkTo(n.id); },
       });
     }
     const names: Record<string, [string, string]> = { crystal: ['Examine', 'the Heartstone'], mailbox: ['Check', 'the mailbox'], runestone: ['Study', 'the runestone'], loom: ['Look at', 'the loom'], boat: ['Look at', 'the boat'] };
@@ -136,7 +136,7 @@ export class WorldScene extends Phaser.Scene {
       const wide = o.id === 'crystal' ? 16 : o.id === 'boat' ? 24 : 0;
       targets.push({
         x: o.x, y: o.y - o.solidH / 2, reach: REACH - 3 + wide, top: o.id === 'crystal' || o.id === 'boat' ? 66 : o.id.startsWith('sign') ? 26 : 36, mark: 'look',
-        hint: () => fresh(`seen:${o.id}`) ?? 'pip-look', prompt: () => ({ verb, label }), use: () => { emit('sound', o.id.startsWith('terminal') ? 'breach' : 'open'); inspect(o.id); },
+        hint: () => fresh(`seen:${o.id}`) ?? 'pip-look', prompt: () => ({ verb, label }), use: () => { emit('sound', o.id.startsWith('terminal') ? 'breach' : 'inspect'); inspect(o.id); },
       });
     }
     for (const b of BUILDINGS) {
@@ -267,14 +267,15 @@ export class WorldScene extends Phaser.Scene {
   // --- Doors --------------------------------------------------------------
 
   private knock(id: BuildingId): void {
-    if (id === 'hq') { const open = getState().flags.has(solvedFlag('vault')); emit('sound', open ? 'open' : 'locked'); converse([{ lines: [{ who: 'note', text: open ? DOOR_LINES.hqOpen : DOOR_LINES.hq }] }]); return; }
+    if (id === 'hq') { const open = getState().flags.has(solvedFlag('vault')); emit('sound', open ? 'inspect' : 'locked'); converse([{ lines: [{ who: 'note', text: open ? DOOR_LINES.hqOpen : DOOR_LINES.hq }] }]); return; }
     const opens = roomStatus(id, getState().flags) !== 'locked' && roomById(id).built;
-    emit('sound', opens ? 'open' : 'locked');
+    emit('sound', opens ? 'knock' : 'locked');
     if (!opens) this.cameras.main.shake(140, 0.0025);
     setState({ room: id, prompt: null });
   }
   /** The island sleeps, exactly as it was, while the player is in a building. */
   private goInside(id: RoomId): void {
+    emit('sound', 'door');
     setState({ room: null, prompt: null, busy: true });
     persist();
     const cam = this.cameras.main;

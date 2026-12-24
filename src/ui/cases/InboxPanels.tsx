@@ -5,7 +5,7 @@ import { emit } from '../../core/events.ts';
 import { rankOf } from '../../core/score.ts';
 import { closeCase, getState, saveCase } from '../../core/store.ts';
 import { useGame, useMenuKeys } from '../hooks.ts';
-import { Paper, StatusNote, leave, type Note } from './parts.tsx';
+import { Paper, StatusNote, leave, verdict, type Note } from './parts.tsx';
 
 const save = (s: InboxState) => saveCase('inbox', s);
 const load = () => restore(getState().cases.inbox);
@@ -22,7 +22,7 @@ function Terminal() {
   const [note, setNote] = useState<Note | null>(null);
   const mail = open ? mailById(open) : null, score = result(s);
 
-  const act = (o: Outcome, sound: 'stamp' | 'select' = 'select') => { save(o.state); setNote(o); emit('sound', o.ok ? sound : 'wrong'); return o; };
+  const act = (o: Outcome, sound: 'stamp' | 'select' | 'hint' = 'select') => { save(o.state); setNote(o); emit('sound', o.ok ? sound : verdict(o)); return o; };
   const show = (id: string) => { emit('sound', 'open'); setOpen(id); setPart(null); setReport(false); setNote(null); };
   const inspect = (p: Part) => { emit('sound', 'blip'); save(examine(load(), open!, p.id)); setPart(p.id); setNote(null); };
 
@@ -50,7 +50,7 @@ function Terminal() {
         <StatusNote note={note} idle={s.done ? 'Case closed. Your best result is kept.' : s.read.includes('directory') ? 'Look at what a thing is, not at what it says it is.' : 'Pip keeps everyone\u2019s real address in the green cabinet.'} />
         {s.done
           ? <button onClick={() => { save(blank()); setOpen(null); setPart(null); setReport(false); setNote(null); }}>Work the case again</button>
-          : <button onClick={() => act(takeHint(load(), report ? null : open))}>Ask Pip <small>-5</small></button>}
+          : <button onClick={() => act(takeHint(load(), report ? null : open), 'hint')}>Ask Pip <small>-5</small></button>}
       </footer>
     </section>
   );

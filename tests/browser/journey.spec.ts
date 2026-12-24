@@ -87,7 +87,7 @@ test('a save that had already unlocked Case 01 in the first version starts it at
   await page.getByRole('button', { name: 'Begin investigation' }).click();
   await investigateAndLeave(page);
 });
-test('the title screen says which version and which cases can be played', async ({ page }) => {
+test('the title screen says which version is being played', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.build')).toContainText(/Cases 01 to 06 playable. Version \d{4}-\d\d-\d\d\.[0-9a-f]{7,}/);
+  await expect(page.locator('.build')).toContainText(/^Version \d+\.\d+\.\d+ \([0-9a-f]{7,}\)$/);
 });

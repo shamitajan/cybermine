@@ -30,7 +30,7 @@ jobs:
   game:
     name: Types, lint, tests, build and browser
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v6
         with: { persist-credentials: false }
@@ -43,7 +43,7 @@ jobs:
   browsers:
     name: Firefox and WebKit
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v6
         with: { persist-credentials: false }

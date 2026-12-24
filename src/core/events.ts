@@ -24,7 +24,11 @@ export interface Events {
   'finale:start': undefined;
   'sound': SoundName;
 }
-export type SoundName = 'step' | 'blip' | 'select' | 'open' | 'locked' | 'discover' | 'breach' | 'slam' | 'stamp' | 'wrong' | 'solve';
+export type SoundName =
+  | 'step' | 'run' | 'floor' | 'talk' | 'purr' | 'voice' | 'inspect' | 'knock' | 'door' | 'locked'
+  | 'move' | 'press' | 'blip' | 'select' | 'open' | 'page' | 'unfold' | 'fold' | 'pin' | 'pause' | 'resume'
+  | 'evidence' | 'stamp' | 'correct' | 'wrong' | 'refuse' | 'hint'
+  | 'achievement' | 'unlock' | 'solve' | 'triumph' | 'breach' | 'slam' | 'release' | 'heart' | 'cheer';
 
 type Handler<T> = (payload: T) => void;
 const handlers = new Map<keyof Events, Set<Handler<never>>>();

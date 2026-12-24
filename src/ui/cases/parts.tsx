@@ -1,6 +1,7 @@
 /** Pieces every case's screens share. */
 import type { ReactNode } from 'react';
 import type { Outcome } from '../../challenges/types.ts';
+import type { SoundName } from '../../core/events.ts';
 import { setState } from '../../core/store.ts';
 import { useMenuKeys } from '../hooks.ts';
 
@@ -13,6 +14,8 @@ export function Paper({ title, foot, children }: { title: string; foot: string; 
 }
 
 export type Note = Pick<Outcome<unknown>, 'ok' | 'title' | 'text' | 'points'>;
+/** How an answer sounds: right, wrong, or only not yet. `calm` is for a step that is neither. */
+export const verdict = (o: Note, calm: SoundName = 'select'): SoundName => (o.ok ? (o.points > 0 ? 'correct' : calm) : o.points < 0 ? 'wrong' : 'refuse');
 /** What the player has just been told, along the bottom of an instrument. */
 export function StatusNote({ note, idle }: { note: Note | null; idle: string }) {
   return (

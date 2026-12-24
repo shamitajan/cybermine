@@ -3,12 +3,15 @@ import { roomById } from '../../src/content/rooms.ts';
 import type { RoomId } from '../../src/content/world.ts';
 import type { GameState } from '../../src/core/store.ts';
 
-/** Every browser test also fails on any error the page reports. */
+/** Every browser test also fails on any error the page reports, and on any file it asks for and does not get. */
 export const test = base.extend<{ clean: void }>({
   clean: [async ({ page }, use) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    page.on('response', (r) => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
+    // Reloading or closing the page abandons whatever was still on its way. That is not a missing file.
+    page.on('requestfailed', (r) => { const why = r.failure()?.errorText ?? ''; if (!/abort|cancel/i.test(why)) errors.push(`${why} ${r.url()}`); });
     await use();
     expect(errors).toEqual([]);
   }, { auto: true }],
@@ -79,7 +82,7 @@ export async function newPlayer(page: Page) {
   await mode(page, 'play');
 }
 /** The compass has sixteen points and the keys only eight directions. Between two, a player presses both keys and slides along whatever is in the way. */
-const toward = (bearing: number) => (bearing % 4 === 0 ? bearing / 2 : Math.floor(bearing / 4) * 2 + 1);
+export const heading = (bearing: number): string[] => KEYS[bearing % 4 === 0 ? bearing / 2 : Math.floor(bearing / 4) * 2 + 1]!;
 /** Walk the way the compass points, exactly as a player would, until the prompt offers what is being looked for. */
 export async function followCompass(page: Page, label: string) {
   let held: string[] = [];
@@ -91,7 +94,7 @@ export async function followCompass(page: Page, label: string) {
   await page.keyboard.down('Shift');
   await expect.poll(async () => {
     const { prompt, nav } = await read(page), there = prompt?.label.includes(label) ?? false;
-    await hold(there || nav?.bearing == null ? [] : KEYS[toward(nav.bearing)]!);
+    await hold(there || nav?.bearing == null ? [] : heading(nav.bearing));
     return there;
   }, { timeout: 75_000, intervals: [50] }).toBe(true);
   await page.keyboard.up('Shift');

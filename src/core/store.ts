@@ -7,10 +7,10 @@ import { emit } from './events.ts';
 import type { Nav } from './navigation.ts';
 import { ENDING_DUE, solvedFlag } from './progression.ts';
 import { better, type Result, type Results } from './score.ts';
-import { emptySave, loadSave, writeSave } from './storage.ts';
+import { emptySave, loadSave, writeSave, type SoundLevels } from './storage.ts';
 
 export type Mode = 'loading' | 'title' | 'intro' | 'play';
-export type Overlay = 'menu' | 'map' | 'casefile' | null;
+export type Overlay = 'menu' | 'map' | 'casefile' | 'sound' | null;
 export interface Prompt { verb: string; label: string }
 export interface Toast { id: number; icon: string; title: string; text: string }
 export interface GameState {
@@ -45,6 +45,7 @@ export interface GameState {
   /** Where the player stands inside a building. Not saved: they come back in by the door. */
   spot: { x: number; y: number } | null;
   muted: boolean;
+  sound: SoundLevels;
   /** True while the player is using a touch screen rather than a keyboard or mouse. */
   touch: boolean;
   /** Screen pixels per art pixel, so the interface matches the world. */
@@ -57,7 +58,7 @@ const QUIET = { overlay: null, dialogue: null, room: null, panel: null, closing:
 let state: GameState = {
   mode: 'loading', place: 'island', ...QUIET, caption: null, toasts: [],
   flags: new Set(saved.flags), areas: new Set(saved.areas), achievements: new Set(saved.achievements), results: saved.results, cases: saved.cases,
-  destination: saved.destination, position: saved.position, muted: saved.muted, touch: false, scale: 3, loadProgress: 0,
+  destination: saved.destination, position: saved.position, muted: saved.muted, sound: saved.sound, touch: false, scale: 3, loadProgress: 0,
 };
 const listeners = new Set<() => void>();
 
@@ -74,8 +75,8 @@ export function subscribe(fn: () => void): () => void {
 // --- Saving ---------------------------------------------------------------
 
 export function persist(): void {
-  const { flags, areas, achievements, results, cases, destination, position, muted } = state;
-  writeSave({ version: 2, flags: [...flags], areas: [...areas], achievements: [...achievements], results, cases, destination, position, muted });
+  const { flags, areas, achievements, results, cases, destination, position, muted, sound } = state;
+  writeSave({ version: 2, flags: [...flags], areas: [...areas], achievements: [...achievements], results, cases, destination, position, muted, sound });
 }
 export const hasSave = (): boolean => state.flags.has('arrived');
 /** Wipe the investigation. Sound settings are the player's, not the investigation's, so they stay. */
@@ -103,7 +104,7 @@ function award(): void {
   if (!won.length) return;
   setState({ achievements: new Set([...state.achievements, ...won.map((a) => a.id)]) });
   for (const a of won) toast('ui/trophy-on.png', a.name, a.how);
-  emit('sound', 'discover');
+  emit('sound', 'achievement');
 }
 export function raise(...names: string[]): void {
   const fresh = names.filter((n) => !state.flags.has(n));
@@ -132,7 +133,7 @@ export function closeCase(id: RoomId, result: Result): void {
   persist();
 }
 export function setDestination(destination: BuildingId | null): void {
-  emit('sound', 'select');
+  emit('sound', 'pin');
   setState({ destination });
   persist();
 }
@@ -158,3 +159,4 @@ export const moveTopicCursor = (by: number): void => { if (state.dialogue?.choos
 
 export const areaLabel = (a: BiomeId): string => AREA_NAMES[a];
 export function setMuted(muted: boolean): void { setState({ muted }); persist(); }
+export function setSound(change: Partial<SoundLevels>): void { setState({ sound: { ...state.sound, ...change } }); persist(); }

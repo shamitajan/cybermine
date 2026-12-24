@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { worldHasFocus } from '../core/store.ts';
+import { setState, worldHasFocus } from '../core/store.ts';
 import { asset, useGame, useLeaving } from './hooks.ts';
 import { CaseClosed } from './cases/CaseClosed.tsx';
 import { CasePanel } from './cases/CasePanel.tsx';
@@ -11,6 +11,7 @@ import { FieldMap } from './FieldMap.tsx';
 import { AreaBanner, InteractPrompt, MissionPanel, RoomStrip, Toasts } from './Hud.tsx';
 import { PauseMenu } from './PauseMenu.tsx';
 import { TouchStick } from './TouchStick.tsx';
+import { SoundSettings } from './SoundSettings.tsx';
 import { RoomDoor } from './RoomDoor.tsx';
 import { Caption, Loading, TitleScreen } from './TitleScreen.tsx';
 
@@ -41,6 +42,7 @@ export function App() {
         {closing && <CaseClosed {...closing} />}
         {shown && <div className={`veil ${leaving ? 'leaving' : ''}`} inert={leaving}>
           {shown === 'menu' && <PauseMenu />}
+          {shown === 'sound' && <section className="menu panel" role="dialog" aria-label="Sound"><h2>Sound</h2><SoundSettings back={() => setState({ overlay: 'menu' })} /></section>}
           {shown === 'map' && <FieldMap />}
           {shown === 'casefile' && <CaseFile />}
         </div>}

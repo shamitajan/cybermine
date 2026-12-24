@@ -31,7 +31,12 @@
 | Island scene | `src/game/WorldScene.ts` |
 | Opening and victory cinematics | `src/game/intro.ts`, `src/game/finale.ts` |
 | Weather, light and wildlife | `src/game/ambience.ts` |
-| Audio | `src/audio/sound.ts` |
+| Audio: waking, mixing and volumes | `src/audio/sound.ts` |
+| Which music and window sounds a moment calls for | `src/audio/cues.ts` |
+| The music, and how it is written down | `src/audio/tracks.ts`, `src/audio/score.ts` |
+| Playing the music, and the instruments | `src/audio/music.ts`, `src/audio/synth.ts` |
+| Sound effects | `src/audio/effects.ts` |
+| Sound settings | `src/ui/SoundSettings.tsx` |
 | Interface | `src/ui/` |
 | Inside a building | `src/game/RoomScene.ts`, one scene for every case |
 | Cases | `src/challenges/<room>/`, one self-contained folder each, listed in `registry.ts` |
@@ -66,6 +71,18 @@ Each case is a folder in `src/challenges` with no engine or interface imports:
 ## Saving
 
 Saves live under one `localStorage` key and carry a version number. `parseSave` accepts older versions and drops anything damaged, so an update never costs a player their progress. Totals such as the score are recalculated, never stored.
+
+## How the sound works
+
+There are no audio files. The music is written as text (chords, tunes and rhythms) and played live by a few small instruments, so it loops without a seam and adds almost nothing to the download.
+
+- Nothing in the game chooses music. `trackFor` works it out from the state, so a new way to leave a room cannot leave the wrong piece playing.
+- `Music` holds one piece at a time. The old one fades out completely before the new one begins.
+- The pause menu and mute stop the music and keep its place. The sound settings, the map and the case file leave it playing.
+- The browser's audio is only started by a key, click or tap, and rests while the tab is hidden.
+- Effects are asked for with `emit('sound', name)`. Opening and closing windows, and buttons with no sound of their own, are covered in `sound.ts`.
+
+To change a tune, edit `tracks.ts` and run `npm test`: it checks that every tune fills its bars and rests on its chords.
 
 ## How the compass finds the way
 

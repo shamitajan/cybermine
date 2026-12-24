@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { ROOMS } from '../content/rooms.ts';
 import { emit } from '../core/events.ts';
-import { hasSave, setMuted } from '../core/store.ts';
+import { hasSave } from '../core/store.ts';
 import { Controls } from './Controls.tsx';
+import { SoundSettings } from './SoundSettings.tsx';
 import { asset, useGame, useMenuKeys } from './hooks.ts';
 
 export function Loading() {
@@ -11,26 +11,27 @@ export function Loading() {
 }
 
 export function TitleScreen() {
-  const [page, setPage] = useState<'menu' | 'controls' | 'confirm'>('menu');
+  const [page, setPage] = useState<'menu' | 'controls' | 'sound' | 'confirm'>('menu');
   return (
     <div className="title">
       <h1><img className="logo" src={asset('logo.png')} alt="CYBERMINE" /></h1>
       <p className="tagline">One breach. Six challenges. Can you escape before the attacker takes control?</p>
-      {page === 'menu' && <MainMenu onControls={() => setPage('controls')} onRestart={() => setPage('confirm')} />}
+      {page === 'menu' && <MainMenu onControls={() => setPage('controls')} onSound={() => setPage('sound')} onRestart={() => setPage('confirm')} />}
       {page === 'controls' && <Sheet back={() => setPage('menu')}><Controls /></Sheet>}
+      {page === 'sound' && <section className="menu panel" aria-label="Sound"><SoundSettings back={() => setPage('menu')} /></section>}
       {page === 'confirm' && <Confirm back={() => setPage('menu')} />}
-      <p className="build">Cases 01 to {ROOMS.filter((r) => r.built).at(-1)!.number} playable. Version {__BUILD__}</p>
+      <p className="build">Version {__BUILD__}</p>
     </div>
   );
 }
-function MainMenu({ onControls, onRestart }: { onControls: () => void; onRestart: () => void }) {
-  const ref = useMenuKeys<HTMLElement>(), muted = useGame((s) => s.muted), saved = hasSave();
+function MainMenu({ onControls, onSound, onRestart }: { onControls: () => void; onSound: () => void; onRestart: () => void }) {
+  const ref = useMenuKeys<HTMLElement>(), saved = hasSave();
   return (
     <nav className="menu panel" ref={ref} aria-label="Main menu">
       {saved && <button onClick={() => emit('game:continue')}>Continue investigation</button>}
       <button onClick={() => (saved ? onRestart() : emit('game:new'))}>New investigation</button>
       <button onClick={onControls}>Controls</button>
-      <button onClick={() => setMuted(!muted)}>Sound: {muted ? 'off' : 'on'}</button>
+      <button onClick={onSound}>Sound</button>
     </nav>
   );
 }

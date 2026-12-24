@@ -44,6 +44,19 @@ kbd { display: inline-block; font: 400 .72em/1 'Silkscreen', monospace; backgrou
 .menu button:hover, .menu button:focus-visible, .door > button:focus-visible, .door > button:hover, .map > button:focus-visible, .map > button:hover, .topics button.on, .topics button:hover { background: var(--teal-deep); color: var(--cream); outline: none; }
 /* Crystal cursor */
 .menu button:focus-visible::before, .door > button:focus-visible::before, .map > button:focus-visible::before, .topics button.on::before { content: ''; position: absolute; left: calc(var(--px) * 3); top: 50%; width: calc(var(--px) * 5); height: calc(var(--px) * 7); translate: 0 -50%; background: linear-gradient(90deg, var(--mint) 45%, #2fc9b7 45%); clip-path: polygon(50% 0, 100% 32%, 80% 100%, 20% 100%, 0 32%); animation: nudge .6s steps(2) infinite alternate; }
+
+/* --- Sound settings --- */
+.sound { display: grid; gap: calc(var(--px) * 1); }
+.sound label { display: grid; grid-template-columns: 5.4em 1fr 1.6em; align-items: center; gap: calc(var(--px) * 3); padding: calc(var(--px) * 1) calc(var(--px) * 3) calc(var(--px) * 1) calc(var(--px) * 11); }
+.sound label:focus-within { background: var(--teal-deep); color: var(--cream); }
+.sound label.quiet input, .sound label.quiet output { opacity: .4; }
+.sound output { text-align: right; }
+.sound input { appearance: none; -webkit-appearance: none; width: 100%; min-width: calc(var(--px) * 60); height: calc(var(--px) * 11); margin: 0; background: linear-gradient(var(--mint), #2fc9b7) no-repeat 0 50% / calc(var(--at) * 100%) calc(var(--px) * 3), linear-gradient(var(--ink), var(--ink)) no-repeat 0 50% / 100% calc(var(--px) * 5); outline: none; cursor: pointer; touch-action: none; }
+.sound input::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: calc(var(--px) * 6); height: calc(var(--px) * 11); border: var(--px) solid var(--ink); border-radius: 0; background: var(--gold); }
+.sound input::-moz-range-thumb { box-sizing: border-box; width: calc(var(--px) * 6); height: calc(var(--px) * 11); border: var(--px) solid var(--ink); border-radius: 0; background: var(--gold); }
+.sound input:focus-visible::-webkit-slider-thumb { background: var(--cream); } .sound input:focus-visible::-moz-range-thumb { background: var(--cream); }
+.touch .sound label { min-height: 44px; }
+
 .controls { display: grid; gap: calc(var(--px) * 3); margin: calc(var(--px) * 3) 0 calc(var(--px) * 4); }
 .controls > div { display: flex; align-items: center; gap: calc(var(--px) * 4); }
 .controls dt { display: flex; gap: calc(var(--px) * 2); min-width: calc(var(--px) * 52); }

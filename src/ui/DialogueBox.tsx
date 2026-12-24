@@ -21,7 +21,7 @@ export function DialogueBox() {
     const t = typing.current = setInterval(() => {
       i += CHARS_PER_TICK;
       setTyped({ key, n: i });
-      if (i % 3 === 1 && /\w/.test(text[i - 1] ?? '')) emit('sound', 'blip');
+      if (i % 3 === 1 && /\w/.test(text[i - 1] ?? '')) emit('sound', 'voice');
       if (i >= text.length) clearInterval(t);
     }, TICK);
     return () => clearInterval(t);

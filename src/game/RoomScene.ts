@@ -16,6 +16,8 @@ import { footprint } from './solids.ts';
 import { Walker } from './Walker.ts';
 
 const CELL = 2, FADE = 260;
+/** How many of the room's clues have been read. Every case keeps that list under the same name. */
+const found = (saved: unknown): number => { const read = (saved as { read?: unknown } | undefined)?.read; return Array.isArray(read) ? read.length : 0; };
 
 export class RoomScene extends Phaser.Scene {
   private room!: Challenge;
@@ -85,7 +87,7 @@ export class RoomScene extends Phaser.Scene {
     targets.push({
       get x() { return helper.x; }, get y() { return helper.y; }, reach: 25, top: 36, mark: 'talk', hint: () => 'pip-look',
       prompt: () => ({ verb: 'Talk to', label: CAST[helper.id]!.name }),
-      use: () => { helper.faceTowards(player.x, player.y); emit('sound', 'open'); converse(this.room.helper(getState().cases[id])); },
+      use: () => { helper.faceTowards(player.x, player.y); emit('sound', 'talk'); converse(this.room.helper(getState().cases[id])); },
     });
     for (const o of l.objects) {
       if (!o.verb) continue;
@@ -94,8 +96,9 @@ export class RoomScene extends Phaser.Scene {
         hint: () => (used.has(o.id) ? 'pip-look' : 'pip-new'), prompt: () => ({ verb: o.verb!, label: o.label! }),
         use: () => {
           used.add(o.id);
-          emit('sound', 'open');
           const now = getState().cases[id], did = this.room.use(o.id, now);
+          // Something new for the case sounds different from another look at the furniture.
+          emit('sound', found(did.saved) > found(now) ? 'evidence' : did.panel ? 'open' : 'inspect');
           if (did.saved !== undefined) saveCase(id, did.saved);
           if (did.panel) setState({ panel: did.panel, prompt: null });
           else converse(did.talk);
@@ -106,7 +109,7 @@ export class RoomScene extends Phaser.Scene {
   }
   private leave(then: 'room:left' | 'finale:start' = 'room:left'): void {
     if (getState().busy) return;
-    emit('sound', 'open');
+    emit('sound', 'door');
     setState({ busy: true, prompt: null });
     const cam = this.cameras.main;
     cam.fadeOut(FADE, 21, 19, 43);

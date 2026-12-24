@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { emit } from '../core/events.ts';
-import { persist, setMuted, setState } from '../core/store.ts';
+import { persist, setState } from '../core/store.ts';
 import { Controls } from './Controls.tsx';
 import { useGame, useMenuKeys } from './hooks.ts';
 
@@ -9,7 +9,7 @@ export function PauseMenu() {
   return asking ? <Restart back={() => setAsking(false)} /> : <Menu onRestart={() => setAsking(true)} />;
 }
 function Menu({ onRestart }: { onRestart: () => void }) {
-  const muted = useGame((s) => s.muted), inside = useGame((s) => s.place !== 'island'), ref = useMenuKeys<HTMLElement>();
+  const inside = useGame((s) => s.place !== 'island'), ref = useMenuKeys<HTMLElement>();
   return (
     <section className="menu panel" role="dialog" aria-label="Paused" ref={ref}>
       <h2>Paused</h2>
@@ -17,7 +17,7 @@ function Menu({ onRestart }: { onRestart: () => void }) {
       {inside && <button onClick={() => { setState({ overlay: null }); emit('room:exit'); }}>Leave the building</button>}
       <button onClick={() => setState({ overlay: 'map' })}>Field map</button>
       <button onClick={() => setState({ overlay: 'casefile' })}>Case file</button>
-      <button onClick={() => setMuted(!muted)}>Sound: {muted ? 'off' : 'on'}</button>
+      <button onClick={() => setState({ overlay: 'sound' })}>Sound</button>
       <button onClick={() => { persist(); emit('game:title'); }}>Save and quit to title</button>
       <button onClick={onRestart}>Start over</button>
       <Controls />

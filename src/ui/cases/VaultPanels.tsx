@@ -4,7 +4,7 @@ import { EXCHANGES, QUESTIONS, SEALS, STRIPS, TRAYS, WAVES, answer, stripById, t
 import { emit } from '../../core/events.ts';
 import { closeCase, getState, saveCase } from '../../core/store.ts';
 import { asset, useGame, useMenuKeys } from '../hooks.ts';
-import { Paper, StatusNote, leave, type Note } from './parts.tsx';
+import { Paper, StatusNote, leave, verdict, type Note } from './parts.tsx';
 
 const load = () => restore(getState().cases.vault);
 const save = (s: VaultState) => saveCase('vault', s);
@@ -43,9 +43,9 @@ function Logbook() {
 
 function useCase() {
   const s = restore(useGame((g) => g.cases.vault)), [note, setNote] = useState<Note | null>(null);
-  const act = (o: Outcome) => {
+  const act = (o: Outcome, calm?: 'hint') => {
     const before = load(); save(o.state); setNote(o);
-    emit('sound', !o.ok ? (o.points < 0 ? 'wrong' : 'select') : o.points > 0 ? 'discover' : 'select');
+    emit('sound', verdict(o, calm));
     if (o.state.done && !before.done) closeCase('vault', result(o.state));
     return o;
   };
@@ -61,8 +61,8 @@ function useKeepFocus(ref: RefObject<HTMLElement | null>, next: string) {
 function Head({ title, s }: { title: string; s: VaultState }) {
   return <header><h2>{title}</h2><p><span>Ribbon <b>{s.sorted.length}/{STRIPS.length}</b></span><span>Gate <b>{s.step}/{EXCHANGES.length}</b></span><span>Points <b data-score>{result(s).score}</b></span></p><button onClick={leave} aria-label="Step away"><kbd>Esc</kbd> Leave</button></header>;
 }
-function Foot({ s, note, idle, act, again, quiet }: { s: VaultState; note: Note | null; idle: string; act: (o: Outcome) => void; again: () => void; quiet?: boolean }) {
-  return <footer><StatusNote note={note} idle={s.done ? 'Case closed. Your best result is kept.' : idle} />{s.done ? <button onClick={() => { save(blank()); again(); }}>Work the case again</button> : <button disabled={quiet} onClick={() => act(takeHint(load()))}>Ask BOLT <small>-5</small></button>}</footer>;
+function Foot({ s, note, idle, act, again, quiet }: { s: VaultState; note: Note | null; idle: string; act: (o: Outcome, calm?: 'hint') => void; again: () => void; quiet?: boolean }) {
+  return <footer><StatusNote note={note} idle={s.done ? 'Case closed. Your best result is kept.' : idle} />{s.done ? <button onClick={() => { save(blank()); again(); }}>Work the case again</button> : <button disabled={quiet} onClick={() => act(takeHint(load()), 'hint')}>Ask BOLT <small>-5</small></button>}</footer>;
 }
 
 // --- The ribbon desk ---

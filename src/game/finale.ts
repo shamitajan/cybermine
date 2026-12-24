@@ -30,7 +30,7 @@ export function playFinale(scene: Phaser.Scene, player: Walker, npcs: Npc[], don
     extras.push(m);
     scene.tweens.add({ targets: m, y: b.y - 40, duration: 90, yoyo: true, repeat: 2, onComplete: () => {
       if (over) return;
-      m.setFrame('mark-open'); emit('sound', 'stamp'); ring(b.x, b.y - 34, 3);
+      m.setFrame('mark-open'); emit('sound', 'release'); ring(b.x, b.y - 34, 3);
       scene.tweens.add({ targets: m, y: b.y - 96, alpha: 0, duration: 900, delay: 350, ease: 'Quad.easeIn' });
     } });
   });
@@ -45,10 +45,10 @@ export function playFinale(scene: Phaser.Scene, player: Walker, npcs: Npc[], don
     player.x = HERO.x; player.y = HERO.y; player.face('up'); player.stand();
   };
   const beats: { text: string; hold: number; run: () => void }[] = [
-    { text: 'LODE shut drawer six by itself. Then, for the first time that night, it asked before it did anything else.', hold: 5600, run: () => { cam.centerOn(640, 190); ring(640, 164, 6); emit('sound', 'discover'); scene.time.delayedCall(2600, () => { if (!over && beat === 0) unlock('vault', 0); }); } },
+    { text: 'LODE shut drawer six by itself. Then, for the first time that night, it asked before it did anything else.', hold: 5600, run: () => { cam.centerOn(640, 190); ring(640, 164, 6); emit('sound', 'heart'); scene.time.delayedCall(2600, () => { if (!over && beat === 0) unlock('vault', 0); }); } },
     { text: 'One after another, five more doors unlocked themselves from the inside.', hold: 7000, run: () => { cam.pan(290, 440, 1100, 'Sine.easeInOut', true); unlock('inbox', 1200); unlock('cipher', 1900); scene.time.delayedCall(3000, () => { if (!over && beat === 1) cam.pan(1012, 450, 1400, 'Sine.easeInOut', true); }); unlock('network', 4600); unlock('evidence', 5300); scene.time.delayedCall(6100, () => { if (!over && beat === 1) cam.pan(400, 740, 800, 'Sine.easeInOut', true); }); unlock('web', 6200); } },
-    { text: 'The Heartstone steadied. Every key was where it should be. Not one had left the island.', hold: 5200, run: () => { gather(); cam.pan(640, 500, 1100, 'Sine.easeInOut', true); scene.tweens.add({ targets: night, fillAlpha: 0, duration: 2600 }); for (const d of [1100, 2000, 2900]) scene.time.delayedCall(d, () => { if (!over) { ring(heart.x, 492, 7); emit('sound', 'select'); } }); } },
-    { text: 'They had one investigator left to call. They called the right one.', hold: 5600, run: () => { cam.pan(640, 540, 700, 'Sine.easeInOut', true); player.face('down'); player.stand(); for (const n of npcs) { n.faceTowards(player.x, player.y); n.stand(); hop(n.sprite, Math.random() * 500); } emit('sound', 'solve'); party = scene.time.addEvent({ delay: 45, loop: true, callback: confetti }); } },
+    { text: 'The Heartstone steadied. Every key was where it should be. Not one had left the island.', hold: 5200, run: () => { gather(); cam.pan(640, 500, 1100, 'Sine.easeInOut', true); scene.tweens.add({ targets: night, fillAlpha: 0, duration: 2600 }); for (const d of [1100, 2000, 2900]) scene.time.delayedCall(d, () => { if (!over) { ring(heart.x, 492, 7); emit('sound', 'heart'); } }); } },
+    { text: 'They had one investigator left to call. They called the right one.', hold: 5600, run: () => { cam.pan(640, 540, 700, 'Sine.easeInOut', true); player.face('down'); player.stand(); for (const n of npcs) { n.faceTowards(player.x, player.y); n.stand(); hop(n.sprite, Math.random() * 500); } emit('sound', 'cheer'); party = scene.time.addEvent({ delay: 45, loop: true, callback: confetti }); } },
     { text: 'One last line was left in the log. “well played, junior.” The chief crossed out “junior”.', hold: 5600, run: () => { /* The party goes on behind the words. */ } },
   ];
   const next = () => {

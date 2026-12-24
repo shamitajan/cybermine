@@ -1,10 +1,11 @@
 import { execSync } from 'node:child_process';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import pkg from './package.json' with { type: 'json' };
 
-/** Shown on the title screen, so anyone can tell which version they are playing. */
+/** Shown on the title screen, so anyone can tell which version, and exactly which commit, they are playing. */
 function version(): string {
-  try { return execSync('git log -1 --format=%cs.%h', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return 'unknown'; }
+  try { return `${pkg.version} (${execSync('git log -1 --format=%h', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()})`; } catch { return pkg.version; }
 }
 
 export default defineConfig({

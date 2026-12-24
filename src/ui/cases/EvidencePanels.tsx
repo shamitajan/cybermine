@@ -4,7 +4,7 @@ import { CARDS, DEEDS, PROGRAMS, STORY, TAPES, TOWER, cardById, clock, programBy
 import { emit } from '../../core/events.ts';
 import { closeCase, getState, saveCase } from '../../core/store.ts';
 import { asset, useGame, useMenuKeys } from '../hooks.ts';
-import { Paper, StatusNote, leave, type Note } from './parts.tsx';
+import { Paper, StatusNote, leave, verdict, type Note } from './parts.tsx';
 
 const load = () => restore(getState().cases.evidence);
 const save = (s: EvidenceState) => saveCase('evidence', s);
@@ -38,9 +38,9 @@ function StrangePage() {
 
 function useCase() {
   const s = restore(useGame((g) => g.cases.evidence)), [note, setNote] = useState<Note | null>(null);
-  const act = (o: Outcome) => {
+  const act = (o: Outcome, calm?: 'hint') => {
     const before = load(); save(o.state); setNote(o);
-    emit('sound', !o.ok ? (o.points < 0 ? 'wrong' : 'select') : o.points > 0 ? 'discover' : 'select');
+    emit('sound', verdict(o, calm));
     if (o.state.done && !before.done) closeCase('evidence', result(o.state));
     return o;
   };
@@ -56,8 +56,8 @@ function useKeepFocus(ref: RefObject<HTMLElement | null>, next: string) {
 function Head({ title, s }: { title: string; s: EvidenceState }) {
   return <header><h2>{title}</h2><p><span>Clocks <b>{s.clocks.length}/3</b></span><span>Deeds <b>{s.tied.length}/5</b></span><span>Points <b data-score>{result(s).score}</b></span></p><button onClick={leave} aria-label="Step away"><kbd>Esc</kbd> Leave</button></header>;
 }
-function Foot({ s, note, idle, act, again }: { s: EvidenceState; note: Note | null; idle: string; act: (o: Outcome) => void; again: () => void }) {
-  return <footer><StatusNote note={note} idle={s.done ? 'Case closed. Your best result is kept.' : idle} />{s.done ? <button onClick={() => { save(blank()); again(); }}>Work the case again</button> : <button onClick={() => act(takeHint(load()))}>Ask Wren <small>-5</small></button>}</footer>;
+function Foot({ s, note, idle, act, again }: { s: EvidenceState; note: Note | null; idle: string; act: (o: Outcome, calm?: 'hint') => void; again: () => void }) {
+  return <footer><StatusNote note={note} idle={s.done ? 'Case closed. Your best result is kept.' : idle} />{s.done ? <button onClick={() => { save(blank()); again(); }}>Work the case again</button> : <button onClick={() => act(takeHint(load()), 'hint')}>Ask Wren <small>-5</small></button>}</footer>;
 }
 
 // --- The clock bench ---

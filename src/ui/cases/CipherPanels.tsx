@@ -4,7 +4,7 @@ import { ABC, SIGNS, lamps, letters } from '../../challenges/cipher/codes.ts';
 import { emit } from '../../core/events.ts';
 import { closeCase, getState, saveCase } from '../../core/store.ts';
 import { asset, useGame, useMenuKeys } from '../hooks.ts';
-import { Paper, StatusNote, leave, type Note } from './parts.tsx';
+import { Paper, StatusNote, leave, verdict, type Note } from './parts.tsx';
 
 const load = () => restore(getState().cases.cipher);
 const save = (s: CipherState) => saveCase('cipher', s);
@@ -27,7 +27,7 @@ type Tool = 'wheel' | 'lamps';
 function Bench() {
   const s = restore(useGame((g) => g.cases.cipher)), ref = useMenuKeys<HTMLElement>(), now = current(s);
   const [tool, setTool] = useState<Tool>('wheel'), [note, setNote] = useState<Note | null>(null);
-  const act = (o: Outcome) => { save(o.state); setNote(o); emit('sound', o.ok ? (o.points > 0 ? 'discover' : 'select') : 'wrong'); };
+  const act = (o: Outcome, calm?: 'hint') => { save(o.state); setNote(o); emit('sound', verdict(o, calm)); };
   return (
     <section className="terminal bench" role="dialog" aria-label="Quill's bench" ref={ref}>
       <header>
@@ -53,7 +53,7 @@ function Bench() {
       </div>
       <footer>
         <StatusNote note={note} idle={s.done ? 'Case closed. Your best result is kept.' : s.solved === 3 ? 'All three messages are read. The chest is waiting.' : now === null ? 'Nothing left to read here. The last message says where to look next.' : 'Which tool suits this message? Work it out, then pull the lever.'} />
-        {s.done ? <button onClick={() => { save(blank()); leave(); }}>Work the case again</button> : <button onClick={() => act(takeHint(load()))}>Ask Quill <small>-5</small></button>}
+        {s.done ? <button onClick={() => { save(blank()); leave(); }}>Work the case again</button> : <button onClick={() => act(takeHint(load()), 'hint')}>Ask Quill <small>-5</small></button>}
       </footer>
     </section>
   );

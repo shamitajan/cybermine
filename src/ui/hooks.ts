@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { on } from '../core/events.ts';
+import { emit, on } from '../core/events.ts';
 import { getState, subscribe, type GameState } from '../core/store.ts';
 
 export function useGame<T>(select: (s: GameState) => T): T {
@@ -17,13 +17,14 @@ export function useAction(fn: () => void): void {
 export function useMenuKeys<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   useEffect(() => {
-    const buttons = () => [...(ref.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? [])];
+    const buttons = () => [...(ref.current?.querySelectorAll<HTMLElement>('button:not(:disabled), input[type=range]') ?? [])];
     (ref.current?.querySelector<HTMLElement>('[data-first]') ?? buttons()[0])?.focus({ preventScroll: buttons().length === 1 });
     const offs = [
       on('ui:move', (dir) => {
         const all = buttons();
         if (all.length === 1) { all[0]!.focus({ preventScroll: true }); ref.current?.scrollBy({ top: dir === 'down' ? 120 : -120 }); return; }
-        const i = all.indexOf(document.activeElement as HTMLButtonElement);
+        const i = all.indexOf(document.activeElement as HTMLElement);
+        emit('sound', 'move');
         all[(i + (dir === 'down' ? 1 : -1) + all.length) % all.length]?.focus();
       }),
       on('ui:action', () => { const el = document.activeElement; if (el instanceof HTMLButtonElement && ref.current?.contains(el)) el.click(); }),

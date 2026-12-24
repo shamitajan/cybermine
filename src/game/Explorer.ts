@@ -63,7 +63,7 @@ export class Explorer {
     const people = this.npcs.map((n) => n.feet).filter((f) => !overlaps(f, this.player.feet));
     const moved = this.player.walk(this.map, go.x * step, go.y * step, people, go.run ? 1.5 : 1);
     this.stride -= moved;
-    if (this.stride <= 0 && moved > 0) { this.stride = 22; emit('sound', 'step'); }
+    if (this.stride <= 0 && moved > 0) { this.stride = 22; emit('sound', go.run ? 'run' : 'step'); }
   }
   /** Find what the player could interact with: close by, preferring what they face. */
   private look(now: number): void {

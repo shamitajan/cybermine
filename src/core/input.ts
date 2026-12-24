@@ -46,7 +46,11 @@ function toggle(overlay: NonNullable<Overlay>): void {
 
 function down(e: KeyboardEvent): void {
   // Typing an answer must never walk the player or open a window.
-  if (e.target instanceof HTMLInputElement) { if (e.code === 'Escape') e.target.blur(); return; }
+  // A slider is not typing: up and down leave it for the next setting, and left and right stay with it.
+  const slider = e.target instanceof HTMLInputElement && e.target.type === 'range';
+  if (slider && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) return;
+  if (slider && DIRS[e.code]) e.preventDefault();
+  if (e.target instanceof HTMLInputElement && !slider) { if (e.code === 'Escape') e.target.blur(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   setTouch(false);
   const dir = DIRS[e.code], onButton = e.target instanceof HTMLButtonElement;

@@ -5,7 +5,7 @@ import { MENDS, QUERY, ask, readName, readNote, tryMends, type Piece, type Threa
 import { emit } from '../../core/events.ts';
 import { closeCase, getState, saveCase } from '../../core/store.ts';
 import { useGame, useMenuKeys } from '../hooks.ts';
-import { Paper, StatusNote, leave, type Note } from './parts.tsx';
+import { Paper, StatusNote, leave, verdict, type Note } from './parts.tsx';
 
 const load = () => restore(getState().cases.web);
 const save = (s: WebState) => saveCase('web', s);
@@ -28,14 +28,14 @@ function PatternBook() {
 /** What every instrument in the pavilion shares: a heading, the score, the last thing said, and Silka. */
 function useCase() {
   const s = restore(useGame((g) => g.cases.web)), [note, setNote] = useState<Note | null>(null);
-  const act = (o: Outcome, sound: 'stamp' | 'select' = 'select') => { save(o.state); setNote(o); emit('sound', !o.ok ? (o.points < 0 ? 'wrong' : 'select') : o.points > 0 ? 'discover' : sound); return o; };
+  const act = (o: Outcome, calm: 'stamp' | 'select' | 'hint' = 'select') => { save(o.state); setNote(o); emit('sound', verdict(o, calm)); return o; };
   return { s, note, setNote, act };
 }
 function Head({ title, s }: { title: string; s: WebState }) {
   return <header><h2>{title}</h2><p><span>Threads mended <b>{s.mended.length}/3</b></span><span>Points <b data-score>{result(s).score}</b></span></p><button onClick={leave} aria-label="Step away"><kbd>Esc</kbd> Leave</button></header>;
 }
-function Foot({ s, note, idle, on, act, again }: { s: WebState; note: Note | null; idle: string; on: ThreadId | null; act: (o: Outcome) => void; again: () => void }) {
-  return <footer><StatusNote note={note} idle={s.done ? 'Case closed. Your best result is kept.' : idle} />{s.done ? <button onClick={() => { save(blank()); again(); }}>Work the case again</button> : <button onClick={() => act(takeHint(load(), on))}>Ask Silka <small>-5</small></button>}</footer>;
+function Foot({ s, note, idle, on, act, again }: { s: WebState; note: Note | null; idle: string; on: ThreadId | null; act: (o: Outcome, calm?: 'hint') => void; again: () => void }) {
+  return <footer><StatusNote note={note} idle={s.done ? 'Case closed. Your best result is kept.' : idle} />{s.done ? <button onClick={() => { save(blank()); again(); }}>Work the case again</button> : <button onClick={() => act(takeHint(load(), on), 'hint')}>Ask Silka <small>-5</small></button>}</footer>;
 }
 
 // --- The thread reel: last night's requests ---

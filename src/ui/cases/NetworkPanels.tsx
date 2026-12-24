@@ -4,7 +4,7 @@ import { CALLS, CARD, DOORS, LEASES, LOOKUPS, MACHINES, PORTS, SIZES, WINDOW, ba
 import { emit } from '../../core/events.ts';
 import { closeCase, getState, saveCase } from '../../core/store.ts';
 import { useGame, useMenuKeys } from '../hooks.ts';
-import { Paper, StatusNote, leave, type Note } from './parts.tsx';
+import { Paper, StatusNote, leave, verdict, type Note } from './parts.tsx';
 
 const load = () => restore(getState().cases.network);
 const save = (s: NetworkState) => saveCase('network', s);
@@ -32,15 +32,15 @@ function LeaseBoard() {
 
 function useCase() {
   const s = restore(useGame((g) => g.cases.network)), [note, setNote] = useState<Note | null>(null);
-  const act = <O extends Outcome>(o: O, sound: 'stamp' | 'select' = 'select'): O => { save(o.state); setNote(o); emit('sound', !o.ok ? (o.points < 0 ? 'wrong' : 'select') : o.points > 0 ? 'discover' : sound); return o; };
+  const act = <O extends Outcome>(o: O, calm: 'stamp' | 'select' | 'hint' = 'select'): O => { save(o.state); setNote(o); emit('sound', verdict(o, calm)); return o; };
   return { s, note, setNote, act };
 }
 function Head({ title, s }: { title: string; s: NetworkState }) {
   const known = [s.heard, s.named, s.knocked].filter(Boolean).length;
   return <header><h2>{title}</h2><p><span>Findings <b>{known}/3</b></span><span>Points <b data-score>{result(s).score}</b></span></p><button onClick={leave} aria-label="Step away"><kbd>Esc</kbd> Leave</button></header>;
 }
-function Foot({ s, note, idle, at, act, again }: { s: NetworkState; note: Note | null; idle: string; at: 'scope' | 'names' | 'box'; act: (o: Outcome) => void; again: () => void }) {
-  return <footer><StatusNote note={note} idle={s.done ? 'Case closed. Your best result is kept.' : idle} />{s.done ? <button onClick={() => { save(blank()); again(); }}>Work the case again</button> : <button onClick={() => act(takeHint(load(), at))}>Ask Patch <small>-5</small></button>}</footer>;
+function Foot({ s, note, idle, at, act, again }: { s: NetworkState; note: Note | null; idle: string; at: 'scope' | 'names' | 'box'; act: (o: Outcome, calm?: 'hint') => void; again: () => void }) {
+  return <footer><StatusNote note={note} idle={s.done ? 'Case closed. Your best result is kept.' : idle} />{s.done ? <button onClick={() => { save(blank()); again(); }}>Work the case again</button> : <button onClick={() => act(takeHint(load(), at), 'hint')}>Ask Patch <small>-5</small></button>}</footer>;
 }
 /** A row of settings, one of which is always chosen. */
 function Choice<T extends string | number | null>({ name, value, options, set, first }: { name: string; value: T; options: [T, string][]; set: (v: T) => void; first?: boolean }) {
@@ -146,7 +146,7 @@ const LOOKS: Record<string, string> = {
 };
 function Inspect({ id }: { id: string }) {
   const m = machineById(id), s = restore(useGame((g) => g.cases.network)), ref = useMenuKeys<HTMLElement>(), [note, setNote] = useState<Note | null>(null), caught = s.caught && id === 'urn';
-  const act = (o: Outcome) => { save(o.state); setNote(o); emit('sound', o.points > 0 ? 'discover' : o.points < 0 ? 'wrong' : 'select'); if (o.state.done && !s.done) closeCase('network', result(o.state)); };
+  const act = (o: Outcome) => { save(o.state); setNote(o); emit('sound', verdict(o)); if (o.state.done && !s.done) closeCase('network', result(o.state)); };
   // The button just pressed may be gone. Keep the keyboard on this machine.
   useEffect(() => { if (note && !ref.current?.contains(document.activeElement)) ref.current?.querySelector<HTMLElement>('button:not(:disabled)')?.focus(); }, [note, ref]);
   return (

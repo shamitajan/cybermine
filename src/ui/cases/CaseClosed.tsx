@@ -11,10 +11,11 @@ import { asset, useMenuKeys } from '../hooks.ts';
 export function CaseClosed({ id, result }: { id: RoomId; result: Result }) {
   const room = roomById(id), { closing, lessons } = CHALLENGES[id]!, rank = rankOf(result), ref = useMenuKeys<HTMLElement>();
   const next = ROOMS[ROOMS.indexOf(room) + 1], best = getState().results[id];
-  useEffect(() => { emit('sound', 'solve'); }, []);
+  useEffect(() => { emit('sound', id === 'vault' ? 'triumph' : 'solve'); }, [id]);
   const finish = () => {
     setState({ closing: null });
     if (!next) { emit('finale:play'); return; }
+    emit('sound', 'unlock');
     toast('mark-open.png', `Case ${next.number} unlocked`, next.built ? `${next.name} is open in ${AREA_NAMES[next.area]}.` : `${next.name} is still being built.`);
   };
   return (
