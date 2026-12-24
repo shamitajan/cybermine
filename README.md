@@ -6,7 +6,9 @@
 
 CYBERMINE is a pixel-art adventure game about cybersecurity. You are the newest investigator at CYBERMINE. At 02:47 this morning, someone calling themselves CAVE-IN sealed six buildings and turned the island's systems against it. Walk the island, question the keepers, and work out how it happened.
 
-CYBERMINE is publicly playable in your browser and is actively being improved. The [roadmap](docs/ROADMAP.md) shows development progress and planned improvements.
+**All six cases are playable, and the full game can be completed from the opening to the ending.** This was checked on 24 December 2026 by playing it through in Chromium from a new save. Firefox, Safari and touch screens have not been tested yet.
+
+Development is ongoing: the [roadmap](docs/ROADMAP.md) shows what is finished and what will be improved next.
 
 ![The CYBERMINE title screen over the island](docs/screenshot.png)
 
