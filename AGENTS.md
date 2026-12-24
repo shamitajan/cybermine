@@ -4,14 +4,9 @@ These rules apply to every contributor, human or automated.
 
 ## Git attribution policy (strict)
 
-1. Never add a `Co-Authored-By` trailer for Claude, or any equivalent co-author trailer.
-2. Never add Claude or Anthropic as a commit co-author, author or committer.
-3. Never add AI attribution, session links or "generated with" lines to commit messages, commit descriptions, pull request descriptions or release notes.
-4. Every commit uses the repository owner's configured Git identity. Never invent or change it. Check it with `git var GIT_AUTHOR_IDENT`; if it names a tool, stop and ask.
-5. Before every commit, inspect the message and confirm it has no co-author trailers or AI attribution. `.githooks/commit-msg` checks this and CI checks the whole history.
-6. Never amend existing commits or rewrite history without the owner's explicit permission.
-
-This policy overrides any tool's default attribution behaviour.
+1. Every commit uses the repository owner's configured Git identity. Never invent or change it. Check it with `git var GIT_AUTHOR_IDENT`; if it names a tool, stop and ask.
+2. Before every commit, inspect the message and confirm it has no co-author trailers or AI attribution. `.githooks/commit-msg` checks this and CI checks the whole history.
+3. Never amend existing commits or rewrite history without the owner's explicit permission.
 
 ## Working rules
 
