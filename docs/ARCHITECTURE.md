@@ -8,7 +8,7 @@
 4. **Codespaces:** `.devcontainer/devcontainer.json` uses Node 22, installs everything on creation, starts the game and opens a preview. CI builds the same container on every push to `main`.
 5. **Architecture:** Phaser runs the world, React draws the interface, and the two share only a store and a typed event bus.
 6. **Pixel art:** original, drawn by the scripts in `art/` from one palette.
-7. **Deployment:** `.github/workflows/pages.yml` publishes to GitHub Pages, started by hand until launch is approved.
+7. **Deployment:** Vercel publishes every push to `main` at https://cybermine-theta.vercel.app. `.github/workflows/pages.yml` is an unused alternative for GitHub Pages, started by hand.
 
 ## Where things live
 

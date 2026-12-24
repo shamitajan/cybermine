@@ -2,9 +2,11 @@
 
 **One breach. Six challenges. Can you escape before the attacker takes control?**
 
+### ▶ [Play CYBERMINE](https://cybermine-theta.vercel.app)
+
 CYBERMINE is a pixel-art adventure game about cybersecurity. You are the newest investigator at CYBERMINE. At 02:47 this morning, someone calling themselves CAVE-IN sealed six buildings and turned the island's systems against it. Walk the island, question the keepers, and work out how it happened.
 
-> **Status:** in development, not yet released. All six cases and the ending are built and covered by automated browser tests in Chromium. The owner has confirmed that Case 01 is playable. See the [roadmap](docs/ROADMAP.md).
+CYBERMINE is publicly playable in your browser and is actively being improved. The [roadmap](docs/ROADMAP.md) shows development progress and planned improvements.
 
 ![The CYBERMINE title screen over the island](docs/screenshot.png)
 
@@ -90,10 +92,9 @@ To run one browser test file: `npm run test:browser -- journey`. To use a Chromi
 
 ### Deployment
 
-The game is not deployed yet. `.github/workflows/pages.yml` is ready to publish it to GitHub Pages but has never been run, so treat it as untested. It is started by hand, only from `main`, and runs every check before publishing. When the owner approves going public:
+The live game is at **https://cybermine-theta.vercel.app**. Vercel is connected to this repository and publishes every push to `main` automatically. It does not wait for the GitHub checks, so run `npm run check` and the browser tests before you push.
 
-1. In **Settings > Pages**, set **Source** to **GitHub Actions**.
-2. In **Actions > Publish to GitHub Pages**, choose **Run workflow**.
+`.github/workflows/pages.yml` is an unused alternative that would publish to GitHub Pages, only from `main` and only after every check passes. It is started by hand and has never been run.
 
 ### More
 
@@ -129,9 +130,9 @@ You may run an unmodified copy of this repository to play or evaluate the game. 
 
 | Used in the game | Licence |
 | --- | --- |
-| [Phaser](https://phaser.io) | MIT. It includes smaller libraries by others, such as EventEmitter3, Earcut and Matter.js, under MIT and ISC |
+| [Phaser](https://phaser.io) | MIT. It includes smaller libraries by others, under MIT, ISC and BSD: see [the notices](public/PHASER-NOTICES.txt) |
 | [React](https://react.dev), React DOM and scheduler | MIT |
 | [Jersey 15](https://github.com/scfried/soft-type-jersey) font, by The Soft Type Project Authors | SIL Open Font License 1.1 |
 | [Silkscreen](https://github.com/googlefonts/silkscreen) font, by The Silkscreen Project Authors | SIL Open Font License 1.1 |
 
-Each build writes the licences of these packages to `THIRD-PARTY-LICENSES.md`. Development tools are listed in `package-lock.json` and are not part of the game.
+Each build writes the licences of these packages to `THIRD-PARTY-LICENSES.md`, and `PHASER-NOTICES.txt` travels with it. Development tools are listed in `package-lock.json` and are not part of the game.
